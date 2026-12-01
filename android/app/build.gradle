@@ -2,7 +2,6 @@ plugins {
     id "com.android.application"
     id "org.jetbrains.kotlin.android"
     id "com.facebook.react"
-    id "expo-autolinking"
     id "com.google.gms.google-services"
     id "com.google.firebase.crashlytics"
 }
@@ -91,6 +90,13 @@ android {
         versionName "1.0"
         
         resValue "string", "google_maps_key", project.hasProperty('GOOGLE_MAPS_API_KEY') ? GOOGLE_MAPS_API_KEY : ""
+
+        // Prevent native Firebase Perf startup crash when using dummy placeholder google-services.json
+        def gsFile = file("google-services.json")
+        def isDummyFirebase = !gsFile.exists() || gsFile.text.contains("dummy-api-key")
+        manifestPlaceholders = [
+            isDummyFirebaseConfig: isDummyFirebase ? "true" : "false"
+        ]
     }
     signingConfigs {
         debug {
@@ -99,15 +105,37 @@ android {
             keyAlias 'androiddebugkey'
             keyPassword 'android'
         }
+        release {
+            def keystorePropsFile = rootProject.file("keystore.properties")
+            def keystoreProps = new Properties()
+            if (keystorePropsFile.exists()) {
+                keystoreProps.load(new FileInputStream(keystorePropsFile))
+            }
+            def releaseStoreFile = System.getenv("KINDRED_UPLOAD_STORE_FILE") ?: keystoreProps.getProperty("storeFile")
+            def releaseStorePassword = System.getenv("KINDRED_UPLOAD_STORE_PASSWORD") ?: keystoreProps.getProperty("storePassword")
+            def releaseKeyAlias = System.getenv("KINDRED_UPLOAD_KEY_ALIAS") ?: keystoreProps.getProperty("keyAlias")
+            def releaseKeyPassword = System.getenv("KINDRED_UPLOAD_KEY_PASSWORD") ?: keystoreProps.getProperty("keyPassword")
+
+            if (releaseStoreFile && file(releaseStoreFile).exists()) {
+                storeFile file(releaseStoreFile)
+                storePassword releaseStorePassword
+                keyAlias releaseKeyAlias
+                keyPassword releaseKeyPassword
+            } else {
+                // Local fallback only when upload keystore is not configured
+                storeFile file('debug.keystore')
+                storePassword 'android'
+                keyAlias 'androiddebugkey'
+                keyPassword 'android'
+            }
+        }
     }
     buildTypes {
         debug {
             signingConfig signingConfigs.debug
         }
         release {
-            // Caution! In production, you need to generate your own keystore file.
-            // see https://reactnative.dev/docs/signed-apk-android.
-            signingConfig signingConfigs.debug
+            signingConfig signingConfigs.release
             minifyEnabled enableProguardInReleaseBuilds
             proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"
         }

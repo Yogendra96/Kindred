@@ -3,16 +3,13 @@
     <base-config cleartextTrafficPermitted="false">
         <trust-anchors>
             <certificates src="system" />
-            <certificates src="user" />
         </trust-anchors>
     </base-config>
     <domain-config cleartextTrafficPermitted="false">
-        <domain includeSubdomains="true">api.kindred.com</domain>
-        <domain includeSubdomains="true">cdn.kindred.com</domain>
-        <pin-set expiration="2028-12-31">
-            <!-- Add your SSL certificate pins here -->
-            <!-- Example: <pin digest="SHA-256">your-pin-here</pin> -->
-        </pin-set>
+        <domain includeSubdomains="true">kindred.earth</domain>
+        <domain includeSubdomains="true">api.kindred.earth</domain>
+        <domain includeSubdomains="true">cdn.kindred.earth</domain>
+        <!-- Add SHA-256 certificate pin-set here once custom domain TLS certificates are finalized -->
     </domain-config>
     <!-- Allow cleartext traffic to localhost and emulator loopback for development -->
     <domain-config cleartextTrafficPermitted="true">

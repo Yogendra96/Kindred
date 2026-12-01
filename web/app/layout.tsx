@@ -116,6 +116,13 @@ export default function RootLayout({
           </div>
           <div className="footer-bottom">
             <p>© 2026 Kindred Earth Inc. All rights reserved. 100% Cruelty-Free & Carbon-Neutral.</p>
+            <div style={{ marginTop: '8px', display: 'flex', justifyContent: 'center', gap: '16px' }}>
+              <a href="/privacy" style={{ color: 'rgba(255,255,255,0.65)' }}>Privacy Policy</a>
+              <span>·</span>
+              <a href="/terms" style={{ color: 'rgba(255,255,255,0.65)' }}>Terms of Service</a>
+              <span>·</span>
+              <a href="mailto:grievance@kindred.earth" style={{ color: 'rgba(255,255,255,0.65)' }}>Data Grievance</a>
+            </div>
           </div>
         </footer>
       </body>

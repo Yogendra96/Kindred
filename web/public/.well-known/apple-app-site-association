@@ -1,0 +1,22 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["TEAMID.com.kindred"],
+        "components": [
+          { "/": "/jobs/*" },
+          { "/": "/veggregator/*" },
+          { "/": "/stays/*" },
+          { "/": "/rescues/*" },
+          { "/": "/assurance/*" },
+          { "/": "/beacon/*" },
+          { "/": "/card/*" },
+          { "/": "/u/*" }
+        ]
+      }
+    ]
+  },
+  "webcredentials": {
+    "apps": ["TEAMID.com.kindred"]
+  }
+}

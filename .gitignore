@@ -84,7 +84,10 @@ ios/Index/
 *.mobileprovision
 *.cert
 *.p12
+*.p8
 *.cer
+*.xcarchive
+build/ios/
 ios/assets/
 ios/Podfile.lock
 
@@ -94,8 +97,10 @@ android/build/
 android/captures/
 android/.gradle
 android/local.properties
+android/keystore.properties
 android/*.iml
 android/app/release/
+*.aab
 android/.project
 android/.settings
 android/app/.project

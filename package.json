@@ -5,6 +5,7 @@
   "license": "MIT",
   "scripts": {
     "android": "react-native run-android",
+    "android:bundle": "cd android && ./gradlew bundleRelease",
     "android:clean": "cd android && ./gradlew clean",
     "android:release": "react-native run-android --variant=release",
     "bundle:analyze": "npx react-native bundle --platform android --dev false --entry-file index.js --bundle-output android-bundle.js --verbose",
@@ -31,7 +32,9 @@
     "hooks:install": "husky install",
     "hooks:test": "echo '✅ Testing hooks...' && bun run validate:branch && echo '✅ Branch name validation passed'",
     "info": "npx react-native info",
+    "postinstall": "patch-package",
     "ios": "react-native run-ios",
+    "ios:archive": "xcodebuild -workspace ios/Kindred.xcworkspace -scheme Kindred -configuration Release -sdk iphoneos -archivePath build/ios/Kindred.xcarchive archive CODE_SIGNING_ALLOWED=NO",
     "ios:clean": "cd ios && xcodebuild clean -workspace Kindred.xcworkspace -scheme Kindred",
     "ios:release": "react-native run-ios --configuration Release",
     "license:check": "license-checker --production --onlyAllow 'MIT;Apache-2.0;BSD-2-Clause;BSD-3-Clause;ISC;0BSD;CC0-1.0;Unlicense'",
