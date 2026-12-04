@@ -44,6 +44,12 @@ service cloud.firestore {
     //   - Create: Allowed for document owner with validated schema (points <= 10000, bounded strings)
     //   - Update / Delete: Denied
     //
+    // Subcollection: users/{uid}/rolodex/{contactId}
+    //   - Read & Delete: Allowed for document owner (request.auth.uid == uid)
+    //   - Create & Update: Allowed for document owner with validated bounded schema
+    //     (name <= 120, username <= 60, optional title/org/location <= 120, email <= 150,
+    //      links <= 20, tags <= 20)
+    //
     // Subcollection: users/{uid}/_rateLimits/{docId}
     //   - Server-only internal tracking (allow read, write: if false)
     //
@@ -53,6 +59,20 @@ service cloud.firestore {
     //
     // Collection: verifications/{uid}
     //   - Server-only email OTP verification secrets (allow read, write: if false)
+    //
+    // Collection: ethicalCards/{username}
+    // Document ID: {username} (^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$)
+    //   - Read: Public (SSR bio pages at https://kindred.earth/u/{username})
+    //   - Create / Update / Delete: Authenticated owner only (uid == request.auth.uid),
+    //     enforcing username-slug ownership and bounded schema
+    //
+    // Collection: rescueBills/{billId}
+    //   - Read: Public (live urgent animal cases for mobile RescueSwipe & web /rescues)
+    //   - Write: Denied for clients (allow write: if false; server/admin-managed only)
+    //
+    // Collection: rescuePledges/{pledgeId}
+    //   - Read: Authenticated owner only (resource.data.uid == request.auth.uid)
+    //   - Write: Denied for clients (allow write: if false; Cloud Functions / Stripe webhook only)
     //
     // ===============================================================
 
@@ -141,6 +161,64 @@ service cloud.firestore {
         isValidOptionalString(data, 'description', 1000);
     }
 
+    // Validates public Ethical Card username slug (3-40 chars: lowercase alphanumeric & hyphens, no leading/trailing hyphen)
+    function isValidEthicalUsername(username) {
+      return username is string && username.matches('^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$');
+    }
+
+    // Shared bounded-field validator for Ethical Card profiles and Rolodex contacts
+    function isValidCardProfileFields(data) {
+      return isValidOptionalString(data, 'id', 80) &&
+        isValidOptionalString(data, 'pronouns', 40) &&
+        isValidOptionalString(data, 'title', 120) &&
+        isValidOptionalString(data, 'organization', 120) &&
+        isValidOptionalString(data, 'bio', 600) &&
+        isValidOptionalString(data, 'avatarEmoji', 16) &&
+        isValidOptionalString(data, 'avatarUrl', 500) &&
+        isValidOptionalString(data, 'location', 120) &&
+        isValidOptionalString(data, 'email', 150) &&
+        isValidOptionalString(data, 'phone', 40) &&
+        isValidOptionalString(data, 'website', 300) &&
+        isValidOptionalString(data, 'theme', 40) &&
+        isValidOptionalMap(data, 'impact') &&
+        (!('impact' in data) || data.impact == null || data.impact.size() <= 20) &&
+        isValidOptionalMap(data, 'endorsedSanctuary') &&
+        (!('endorsedSanctuary' in data) || data.endorsedSanctuary == null || data.endorsedSanctuary.size() <= 20) &&
+        isValidOptionalList(data, 'links', 20) &&
+        isValidOptionalList(data, 'tags', 20);
+    }
+
+    // Domain Validator for ethicalCards/{username}: enforces schema, ownership fields, string bounds, and list/map limits
+    function isValidEthicalCard(data, username) {
+      return data.keys().hasOnly([
+          'id', 'uid', 'username', 'name', 'pronouns', 'title', 'organization',
+          'bio', 'avatarEmoji', 'avatarUrl', 'location', 'email', 'phone',
+          'website', 'theme', 'impact', 'endorsedSanctuary', 'links', 'tags',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isValidEthicalUsername(username) &&
+        'uid' in data && data.uid is string &&
+        'username' in data && data.username is string && data.username == username &&
+        'name' in data && data.name is string && data.name.size() > 0 && data.name.size() <= 120 &&
+        isValidCardProfileFields(data) &&
+        (!('createdAt' in data) || data.createdAt == null || data.createdAt is timestamp) &&
+        (!('updatedAt' in data) || data.updatedAt == null || data.updatedAt is timestamp);
+    }
+
+    // Domain Validator for users/{uid}/rolodex/{contactId}: enforces schema and bounded contact fields
+    function isValidRolodexContact(data) {
+      return data.keys().hasOnly([
+          'id', 'username', 'name', 'pronouns', 'title', 'organization',
+          'bio', 'avatarEmoji', 'avatarUrl', 'location', 'email', 'phone',
+          'website', 'theme', 'impact', 'endorsedSanctuary', 'links', 'tags',
+          'savedAt'
+        ]) &&
+        'name' in data && data.name is string && data.name.size() > 0 && data.name.size() <= 120 &&
+        'username' in data && data.username is string && data.username.size() > 0 && data.username.size() <= 60 &&
+        isValidCardProfileFields(data) &&
+        (!('savedAt' in data) || data.savedAt == null || data.savedAt is timestamp);
+    }
+
     // ===============================================================
     // USERS Collection & Subcollections
     // ===============================================================
@@ -188,10 +266,57 @@ service cloud.firestore {
         allow delete: if false;
       }
 
+      // Ethical Rolodex: saved digital card connections, strictly owner-scoped
+      match /rolodex/{contactId} {
+        allow read: if isOwner(uid);
+        allow create: if isOwner(uid) && isValidRolodexContact(request.resource.data);
+        allow update: if isOwner(uid) && isValidRolodexContact(request.resource.data);
+        allow delete: if isOwner(uid);
+      }
+
       // Rate-limit tracker is server-only (written and read by Cloud Functions)
       match /_rateLimits/{docId} {
         allow read, write: if false;
       }
+    }
+
+    // =============================================================
+    // ETHICAL CARDS — public digital business cards & bio hubs
+    // (https://kindred.earth/u/{username}); owner-managed writes
+    // =============================================================
+    match /ethicalCards/{username} {
+      allow read: if true;
+
+      allow create: if isAuthenticated() &&
+                       request.resource.data.uid == request.auth.uid &&
+                       isValidEthicalCard(request.resource.data, username);
+
+      allow update: if isAuthenticated() &&
+                       resource.data.uid == request.auth.uid &&
+                       request.resource.data.uid == resource.data.uid &&
+                       (!('createdAt' in resource.data) || request.resource.data.createdAt == resource.data.createdAt) &&
+                       isValidEthicalCard(request.resource.data, username);
+
+      allow delete: if isAuthenticated() &&
+                       resource.data.uid == request.auth.uid;
+    }
+
+    // =============================================================
+    // RESCUE BILLS — public itemized animal rescue bills for mobile
+    // RescueSwipe and web /rescues; strictly server-managed writes
+    // =============================================================
+    match /rescueBills/{billId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // =============================================================
+    // RESCUE PLEDGES — Stripe payment & pledge audit records;
+    // owner-readable only, strictly server-managed writes
+    // =============================================================
+    match /rescuePledges/{pledgeId} {
+      allow read: if isAuthenticated() && resource.data.uid == request.auth.uid;
+      allow write: if false;
     }
 
     // =============================================================

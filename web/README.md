@@ -61,13 +61,29 @@ Open [http://localhost:3000](http://localhost:3000) to view the portal.
 ### Production Build
 
 ```bash
+cp .env.example .env.local # Set NEXT_PUBLIC_FIREBASE_PROJECT_ID and STRIPE_SECRET_KEY
 npm run build
 npm run start
 ```
 
+### Live Endpoints & Integrations
+
+- `/u/[username]`: Dynamic SSR bio hub querying live `ethicalCards` from Firestore REST (with
+  curated fallback).
+- `/rescues` & `/api/checkout`: Live `rescueBills` SSR + Stripe Checkout Session endpoint for real
+  Card / Apple Pay animal rescue sponsorships.
+
 ### Hosting Options
 
-- **Vercel / Cloudflare Pages:** Connect Git repository for instant edge deployment.
+- **Vercel (Recommended):**
+  ```bash
+  cd web
+  vercel login
+  vercel --prod
+  ```
+  Configure `NEXT_PUBLIC_FIREBASE_PROJECT_ID`, `NEXT_PUBLIC_FIREBASE_API_KEY`,
+  `NEXT_PUBLIC_SITE_URL`, and `STRIPE_SECRET_KEY` in Vercel Environment Variables (see
+  `.env.example`).
 - **Firebase App Hosting:** Deploy directly via Firebase CLI:
   ```bash
   firebase apphosting:backends:create --project kindred-app

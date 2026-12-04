@@ -563,3 +563,8 @@ export const redeemGiftCard = functions.https.onCall(async (data, context) => {
 // 5. Account Deletion & Right to Erasure (GDPR / Apple Guideline 5.1.1(v))
 // -------------------------------------------------------------------------- //
 export { onUserDeleted, deleteUserAccount } from './accountDeletion';
+
+// -------------------------------------------------------------------------- //
+// 6. Animal Rescue Stripe Checkout & Webhook Settlement
+// -------------------------------------------------------------------------- //
+export { createRescueCheckoutSession, stripeWebhook } from './stripeRescues';

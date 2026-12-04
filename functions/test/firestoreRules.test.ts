@@ -428,4 +428,374 @@ describe('Firestore Security Rules Hardening Suite', () => {
       await assertFails(rootRef.set({ secret: 'hacked' }));
     });
   });
+
+  // =========================================================================
+  // 6. Ethical Cards (/ethicalCards/{username})
+  // =========================================================================
+  describe('Ethical Cards (/ethicalCards/{username})', () => {
+    const validCard = (uid = 'alice', username = 'alex-rivers') => ({
+      id: `card-${username}`,
+      uid,
+      username,
+      name: 'Alex Rivers',
+      pronouns: 'they/them',
+      title: 'Founder & Climate Architect',
+      organization: 'Kindred Ecosystem Labs',
+      bio: 'Building circular biomaterials and ethical decentralized consumer tech.',
+      avatarEmoji: '🌱',
+      location: 'San Francisco, CA',
+      email: 'alex@kindred.earth',
+      phone: '+1 415 890 3421',
+      website: `https://kindred.earth/u/${username}`,
+      theme: 'midnight-emerald',
+      impact: {
+        yearsPlantBased: 4.5,
+        co2AvoidedKg: 2480,
+        animalLivesProtected: 490,
+        karmaScore: 1850,
+      },
+      endorsedSanctuary: {
+        id: 'shelter-catskill',
+        name: 'Catskill Animal Sanctuary',
+        emoji: '🐮',
+        location: 'Saugerties, NY, USA',
+        tagline: 'Direct sponsorship of pediatric calf milk.',
+      },
+      links: [
+        {
+          id: 'link-1',
+          title: 'Kindred Launchpad',
+          url: 'https://kindred.earth/launchpad',
+          icon: 'launchpad',
+          category: 'Portfolio',
+        },
+      ],
+      tags: ['Alt-Protein', 'Circular Tech'],
+    });
+
+    it('allows public unauthenticated read of published ethical cards', async () => {
+      await testEnv.withSecurityRulesDisabled(async context => {
+        await context.firestore().collection('ethicalCards').doc('alex-rivers').set(validCard());
+      });
+
+      const unauthed = testEnv.unauthenticatedContext();
+      await assertSucceeds(
+        unauthed.firestore().collection('ethicalCards').doc('alex-rivers').get(),
+      );
+      await assertSucceeds(unauthed.firestore().collection('ethicalCards').limit(10).get());
+    });
+
+    it('allows authenticated owner to create a valid ethical card with valid username slug', async () => {
+      const alice = testEnv.authenticatedContext('alice');
+      const cardRef = alice.firestore().collection('ethicalCards').doc('alex-rivers');
+
+      await assertSucceeds(cardRef.set(validCard('alice', 'alex-rivers')));
+    });
+
+    it('denies unauthenticated visitors from creating an ethical card', async () => {
+      const unauthed = testEnv.unauthenticatedContext();
+      await assertFails(
+        unauthed.firestore().collection('ethicalCards').doc('alex-rivers').set(validCard()),
+      );
+    });
+
+    it('denies invalid username slugs (too short, leading hyphen, uppercase, underscore)', async () => {
+      const alice = testEnv.authenticatedContext('alice');
+
+      await assertFails(
+        alice.firestore().collection('ethicalCards').doc('ab').set(validCard('alice', 'ab')),
+      );
+      await assertFails(
+        alice.firestore().collection('ethicalCards').doc('-alex').set(validCard('alice', '-alex')),
+      );
+      await assertFails(
+        alice.firestore().collection('ethicalCards').doc('Alex').set(validCard('alice', 'Alex')),
+      );
+      await assertFails(
+        alice
+          .firestore()
+          .collection('ethicalCards')
+          .doc('alex_r')
+          .set(validCard('alice', 'alex_r')),
+      );
+    });
+
+    it('TAMPER BLOCKED: denies mismatched username field or spoofed uid on create', async () => {
+      const alice = testEnv.authenticatedContext('alice');
+
+      await assertFails(
+        alice
+          .firestore()
+          .collection('ethicalCards')
+          .doc('alex-rivers')
+          .set(validCard('alice', 'different-slug')),
+      );
+
+      await assertFails(
+        alice
+          .firestore()
+          .collection('ethicalCards')
+          .doc('alex-rivers')
+          .set(validCard('bob', 'alex-rivers')),
+      );
+    });
+
+    it('DOS/SCHEMA BLOCKED: denies oversized strings, oversized lists, or extraneous fields on create', async () => {
+      const alice = testEnv.authenticatedContext('alice');
+      const cardRef = alice.firestore().collection('ethicalCards').doc('alex-rivers');
+
+      await assertFails(
+        cardRef.set({
+          ...validCard('alice', 'alex-rivers'),
+          bio: 'a'.repeat(601),
+        }),
+      );
+
+      await assertFails(
+        cardRef.set({
+          ...validCard('alice', 'alex-rivers'),
+          tags: Array.from({ length: 21 }, (_, i) => `tag-${i}`),
+        }),
+      );
+
+      await assertFails(
+        cardRef.set({
+          ...validCard('alice', 'alex-rivers'),
+          links: Array.from({ length: 21 }, (_, i) => ({ id: `l-${i}`, title: 'Link' })),
+        }),
+      );
+
+      await assertFails(
+        cardRef.set({
+          ...validCard('alice', 'alex-rivers'),
+          isAdmin: true,
+        }),
+      );
+    });
+
+    it('allows owner to update their own card and blocks another user from overwriting or deleting it', async () => {
+      await testEnv.withSecurityRulesDisabled(async context => {
+        await context.firestore().collection('ethicalCards').doc('alex-rivers').set(validCard());
+      });
+
+      const alice = testEnv.authenticatedContext('alice');
+      const bob = testEnv.authenticatedContext('bob');
+      const aliceRef = alice.firestore().collection('ethicalCards').doc('alex-rivers');
+      const bobRef = bob.firestore().collection('ethicalCards').doc('alex-rivers');
+
+      await assertSucceeds(
+        aliceRef.update({
+          title: 'Chief Climate Architect',
+          bio: 'Updated bio within 600 chars.',
+        }),
+      );
+
+      // Update Bypass protection: owner cannot inject oversized bio or mutate uid
+      await assertFails(aliceRef.update({ bio: 'x'.repeat(601) }));
+      await assertFails(aliceRef.update({ uid: 'bob' }));
+
+      // Other user cannot overwrite, update, or delete Alice's claimed username
+      await assertFails(bobRef.set(validCard('bob', 'alex-rivers')));
+      await assertFails(bobRef.update({ title: 'Hijacked' }));
+      await assertFails(bobRef.delete());
+
+      // Owner can delete their own card
+      await assertSucceeds(aliceRef.delete());
+    });
+  });
+
+  // =========================================================================
+  // 7. Ethical Rolodex Subcollection (/users/{uid}/rolodex/{contactId})
+  // =========================================================================
+  describe('Ethical Rolodex Subcollection (/users/{uid}/rolodex/{contactId})', () => {
+    const validContact = {
+      id: 'card-elena-rostova',
+      username: 'elena-rostova',
+      name: 'Dr. Elena Rostova',
+      pronouns: 'she/her',
+      title: 'Lead Mycologist',
+      organization: 'MycoStrides Labs',
+      email: 'elena@mycostrides.de',
+      links: [{ id: 'l1', title: 'Site', url: 'https://mycostrides.de' }],
+      tags: ['Mycelium', 'Biomaterials'],
+    };
+
+    it('allows owner to create, read, update, and delete rolodex contacts', async () => {
+      const alice = testEnv.authenticatedContext('alice');
+      const contactRef = alice
+        .firestore()
+        .collection('users')
+        .doc('alice')
+        .collection('rolodex')
+        .doc('card-elena-rostova');
+
+      await assertSucceeds(contactRef.set(validContact));
+      await assertSucceeds(contactRef.get());
+      await assertSucceeds(
+        alice.firestore().collection('users').doc('alice').collection('rolodex').limit(100).get(),
+      );
+      await assertSucceeds(contactRef.update({ title: 'Principal Mycologist' }));
+      await assertSucceeds(contactRef.delete());
+    });
+
+    it('denies another user or unauthenticated user from reading or writing Alice rolodex', async () => {
+      await testEnv.withSecurityRulesDisabled(async context => {
+        await context
+          .firestore()
+          .collection('users')
+          .doc('alice')
+          .collection('rolodex')
+          .doc('card-elena-rostova')
+          .set(validContact);
+      });
+
+      const bob = testEnv.authenticatedContext('bob');
+      const unauthed = testEnv.unauthenticatedContext();
+
+      const bobRef = bob
+        .firestore()
+        .collection('users')
+        .doc('alice')
+        .collection('rolodex')
+        .doc('card-elena-rostova');
+
+      await assertFails(bobRef.get());
+      await assertFails(bobRef.set(validContact));
+      await assertFails(bobRef.update({ title: 'Tampered' }));
+      await assertFails(bobRef.delete());
+      await assertFails(
+        unauthed
+          .firestore()
+          .collection('users')
+          .doc('alice')
+          .collection('rolodex')
+          .doc('card-elena-rostova')
+          .get(),
+      );
+    });
+
+    it('DOS/SCHEMA BLOCKED: denies oversized fields or extraneous keys in rolodex', async () => {
+      const alice = testEnv.authenticatedContext('alice');
+      const contactRef = alice
+        .firestore()
+        .collection('users')
+        .doc('alice')
+        .collection('rolodex')
+        .doc('card-bad');
+
+      await assertFails(
+        contactRef.set({
+          ...validContact,
+          name: 'n'.repeat(121),
+        }),
+      );
+
+      await assertFails(
+        contactRef.set({
+          ...validContact,
+          username: 'u'.repeat(61),
+        }),
+      );
+
+      await assertFails(
+        contactRef.set({
+          ...validContact,
+          tags: Array.from({ length: 21 }, (_, i) => `t-${i}`),
+        }),
+      );
+
+      await assertFails(
+        contactRef.set({
+          ...validContact,
+          injectedField: 'evil',
+        }),
+      );
+    });
+  });
+
+  // =========================================================================
+  // 8. Rescue Bills (/rescueBills/{billId}) & Pledges (/rescuePledges/{pledgeId})
+  // =========================================================================
+  describe('Rescue Bills & Rescue Pledges', () => {
+    it('allows public read of rescueBills but strictly denies all client writes', async () => {
+      await testEnv.withSecurityRulesDisabled(async context => {
+        await context.firestore().collection('rescueBills').doc('bill-barnaby-calf').set({
+          animalName: 'Barnaby',
+          sanctuaryName: 'Catskill Animal Sanctuary',
+          totalBillAmount: 8.5,
+          fundedPercent: 20,
+        });
+      });
+
+      const unauthed = testEnv.unauthenticatedContext();
+      const alice = testEnv.authenticatedContext('alice');
+
+      await assertSucceeds(
+        unauthed.firestore().collection('rescueBills').doc('bill-barnaby-calf').get(),
+      );
+      await assertSucceeds(unauthed.firestore().collection('rescueBills').limit(25).get());
+      await assertSucceeds(
+        alice.firestore().collection('rescueBills').doc('bill-barnaby-calf').get(),
+      );
+
+      // Clients cannot forge bills or tamper with fundedPercent
+      await assertFails(
+        alice.firestore().collection('rescueBills').doc('bill-fake').set({
+          animalName: 'Fake',
+          totalBillAmount: 100,
+        }),
+      );
+      await assertFails(
+        alice.firestore().collection('rescueBills').doc('bill-barnaby-calf').update({
+          fundedPercent: 100,
+        }),
+      );
+      await assertFails(
+        alice.firestore().collection('rescueBills').doc('bill-barnaby-calf').delete(),
+      );
+    });
+
+    it('allows owner-only read of rescuePledges and strictly denies all client writes', async () => {
+      await testEnv.withSecurityRulesDisabled(async context => {
+        await context.firestore().collection('rescuePledges').doc('pledge-1').set({
+          uid: 'alice',
+          billId: 'bill-barnaby-calf',
+          amountCents: 850,
+          stripePaymentIntentId: 'pi_test_123',
+          status: 'succeeded',
+        });
+      });
+
+      const unauthed = testEnv.unauthenticatedContext();
+      const alice = testEnv.authenticatedContext('alice');
+      const bob = testEnv.authenticatedContext('bob');
+
+      // Owner can read own pledge (get and owner-scoped query)
+      await assertSucceeds(alice.firestore().collection('rescuePledges').doc('pledge-1').get());
+      await assertSucceeds(
+        alice.firestore().collection('rescuePledges').where('uid', '==', 'alice').get(),
+      );
+
+      // Unauthenticated and other users cannot read Alice's pledge
+      await assertFails(unauthed.firestore().collection('rescuePledges').doc('pledge-1').get());
+      await assertFails(bob.firestore().collection('rescuePledges').doc('pledge-1').get());
+      await assertFails(bob.firestore().collection('rescuePledges').limit(10).get());
+
+      // All client writes are strictly denied
+      await assertFails(
+        alice.firestore().collection('rescuePledges').doc('pledge-forged').set({
+          uid: 'alice',
+          billId: 'bill-barnaby-calf',
+          amountCents: 850,
+          status: 'succeeded',
+        }),
+      );
+      await assertFails(
+        alice.firestore().collection('rescuePledges').doc('pledge-1').update({
+          amountCents: 999999,
+        }),
+      );
+      await assertFails(alice.firestore().collection('rescuePledges').doc('pledge-1').delete());
+    });
+  });
 });

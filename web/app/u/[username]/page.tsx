@@ -1,6 +1,9 @@
 import type { Metadata } from 'next';
 import React from 'react';
 import { toQR } from 'toqr';
+import { fetchPublicFirestoreDoc } from '../../../lib/firestorePublic';
+
+export const dynamic = 'force-dynamic';
 
 interface PageProps {
   params: Promise<{ username: string }>;
@@ -157,8 +160,82 @@ const PROFILES: Record<string, BioProfile> = {
   },
 };
 
-function getProfile(username: string): BioProfile {
+async function getProfile(username: string): Promise<BioProfile & { isLiveCloud?: boolean }> {
   const normalized = username.toLowerCase();
+
+  // Attempt live Firestore lookup first (falls back cleanly if unconfigured or missing)
+  const cloudDoc = await fetchPublicFirestoreDoc<{
+    username?: string;
+    name?: string;
+    pronouns?: string;
+    title?: string;
+    organization?: string;
+    bio?: string;
+    avatarEmoji?: string;
+    location?: string;
+    email?: string;
+    phone?: string;
+    website?: string;
+    impact?: {
+      yearsPlantBased?: number;
+      co2AvoidedKg?: number;
+      animalLivesProtected?: number;
+    };
+    endorsedSanctuary?: {
+      name?: string;
+      emoji?: string;
+      location?: string;
+      tagline?: string;
+    };
+    sanctuary?: {
+      name?: string;
+      emoji?: string;
+      location?: string;
+      tagline?: string;
+    };
+    links?: Array<{
+      title: string;
+      url: string;
+      category?: string;
+    }>;
+  }>('ethicalCards', normalized);
+
+  if (cloudDoc && cloudDoc.name) {
+    const sanc = cloudDoc.endorsedSanctuary || cloudDoc.sanctuary;
+    return {
+      username: cloudDoc.username || normalized,
+      name: cloudDoc.name,
+      pronouns: cloudDoc.pronouns || 'they/them',
+      title: cloudDoc.title || 'Kindred Member',
+      organization: cloudDoc.organization || 'Kindred Community',
+      bio: cloudDoc.bio || 'Conscious living and climate advocacy.',
+      avatarEmoji: cloudDoc.avatarEmoji || '🌱',
+      location: cloudDoc.location || 'Global',
+      email: cloudDoc.email || `${normalized}@kindred.earth`,
+      phone: cloudDoc.phone || '',
+      website: cloudDoc.website || `https://kindred.earth/u/${normalized}`,
+      impact: {
+        yearsPlantBased: Number(cloudDoc.impact?.yearsPlantBased ?? 1),
+        co2AvoidedKg: Number(cloudDoc.impact?.co2AvoidedKg ?? 500),
+        animalLivesProtected: Number(cloudDoc.impact?.animalLivesProtected ?? 100),
+      },
+      sanctuary: {
+        name: sanc?.name || 'Catskill Animal Sanctuary',
+        emoji: sanc?.emoji || '🐮',
+        location: sanc?.location || 'Saugerties, NY, USA',
+        tagline: sanc?.tagline || 'Direct sanctuary micro-sponsorships.',
+      },
+      links: Array.isArray(cloudDoc.links)
+        ? cloudDoc.links.map(l => ({
+            title: l.title,
+            url: l.url,
+            category: l.category || 'Link',
+          }))
+        : [],
+      isLiveCloud: true,
+    };
+  }
+
   if (PROFILES[normalized]) {
     return PROFILES[normalized];
   }
@@ -204,7 +281,7 @@ function getProfile(username: string): BioProfile {
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { username } = await params;
-  const profile = getProfile(username);
+  const profile = await getProfile(username);
 
   return {
     title: `${profile.name} (@${profile.username}) — Kindred Ethical Card`,
@@ -238,7 +315,7 @@ function generateSvgQrPath(text: string): { size: number; path: string } {
 
 export default async function UserBioPage({ params }: PageProps) {
   const { username } = await params;
-  const profile = getProfile(username);
+  const profile = await getProfile(username);
   const profileUrl = `https://kindred.earth/u/${profile.username}`;
   const { size: qrSize, path: qrPath } = generateSvgQrPath(profileUrl);
 
@@ -477,7 +554,7 @@ export default async function UserBioPage({ params }: PageProps) {
           </div>
         </div>
         <a
-          href="kindred://wallet?tab=donate"
+          href="/rescues"
           style={{
             background: '#FF6B8B',
             color: '#fff',
@@ -488,7 +565,7 @@ export default async function UserBioPage({ params }: PageProps) {
             whiteSpace: 'nowrap',
           }}
         >
-          Sponsor $3 →
+          Sponsor Rescue →
         </a>
       </div>
 

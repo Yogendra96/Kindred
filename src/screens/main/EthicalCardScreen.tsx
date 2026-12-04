@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   View,
   Text,
@@ -44,6 +44,7 @@ import { useToast } from '../../contexts/ToastContext';
 import { QRCodeSvg } from '../../utils/qrCodeHelper';
 import type { EthicalCardProfile, EthicalLink, CardTheme } from '../../data/ethicalCardData';
 import { MY_ETHICAL_CARD, SAVED_ETHICAL_CONTACTS, generateVCard } from '../../data/ethicalCardData';
+import { ethicalCardService, normalizeEthicalUsername } from '../../services/EthicalCardService';
 import type { AppStackParamList } from '../../navigation/types';
 
 type NavigationProp = NativeStackNavigationProp<AppStackParamList>;
@@ -66,6 +67,7 @@ export const EthicalCardScreen: React.FC = () => {
   const [connectionModal, setConnectionModal] = useState<EthicalCardProfile | null>(null);
 
   // Edit form state
+  const [editUsername, setEditUsername] = useState(profile.username);
   const [editName, setEditName] = useState(profile.name);
   const [editPronouns, setEditPronouns] = useState(profile.pronouns);
   const [editTitle, setEditTitle] = useState(profile.title);
@@ -76,6 +78,42 @@ export const EthicalCardScreen: React.FC = () => {
   const [editWebsite, setEditWebsite] = useState(profile.website);
   const [editTheme, setEditTheme] = useState<CardTheme>(profile.theme);
   const [editLinks, setEditLinks] = useState<EthicalLink[]>(profile.links);
+
+  // Hydrate published card & saved Rolodex from Firestore when signed in
+  useEffect(() => {
+    let mounted = true;
+    const syncFromCloud = async () => {
+      const [cloudCard, cloudRolodex] = await Promise.all([
+        ethicalCardService.fetchMyCard(),
+        ethicalCardService.fetchRolodex(),
+      ]);
+      if (!mounted) return;
+      if (cloudCard) {
+        setProfile(cloudCard);
+        setEditUsername(cloudCard.username);
+        setEditName(cloudCard.name);
+        setEditPronouns(cloudCard.pronouns);
+        setEditTitle(cloudCard.title);
+        setEditOrg(cloudCard.organization);
+        setEditBio(cloudCard.bio);
+        setEditEmail(cloudCard.email);
+        setEditPhone(cloudCard.phone);
+        setEditWebsite(cloudCard.website);
+        setEditTheme(cloudCard.theme);
+        setEditLinks(cloudCard.links);
+      }
+      if (cloudRolodex.length > 0) {
+        setSavedContacts(prev => {
+          const existingIds = new Set(cloudRolodex.map(c => c.id));
+          return [...cloudRolodex, ...prev.filter(c => !existingIds.has(c.id))];
+        });
+      }
+    };
+    syncFromCloud();
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   // Add Link Modal
   const [isAddLinkModalVisible, setIsAddLinkModalVisible] = useState(false);
@@ -128,6 +166,7 @@ export const EthicalCardScreen: React.FC = () => {
 
     setSavedContacts(prev => [newContact, ...prev]);
     setConnectionModal(newContact);
+    void ethicalCardService.saveContactToRolodex(newContact);
     showToast(
       `🤝 Ethical Connection Made! +25 Kindred Karma for connecting with ${newContact.name}!`,
       'success',
@@ -135,7 +174,8 @@ export const EthicalCardScreen: React.FC = () => {
   };
 
   const handleScanManual = () => {
-    const q = manualUsernameInput.trim().toLowerCase();
+    const rawInput = manualUsernameInput.trim();
+    const q = rawInput.toLowerCase();
     if (!q) return;
 
     const match = SAVED_ETHICAL_CONTACTS.find(
@@ -146,39 +186,49 @@ export const EthicalCardScreen: React.FC = () => {
       handleConnectUser(match);
       setManualUsernameInput('');
     } else {
-      // Create ad-hoc contact
-      const generatedContact: EthicalCardProfile = {
-        id: `card-${Date.now()}`,
-        username: q.replace(/\s+/g, '-'),
-        name: manualUsernameInput.trim(),
-        pronouns: 'they/them',
-        title: 'Ethical Community Member',
-        organization: 'Kindred Network',
-        bio: 'Passionate climate & animal advocate.',
-        avatarEmoji: '🌍',
-        location: 'Global',
-        email: `${q}@kindred.earth`,
-        phone: '+1 (555) 012-3456',
-        website: `https://kindred.earth/u/${q}`,
-        theme: 'midnight-emerald',
-        impact: {
-          yearsPlantBased: 2.0,
-          co2AvoidedKg: 950,
-          animalLivesProtected: 180,
-          karmaScore: 500,
-        },
-        endorsedSanctuary: MY_ETHICAL_CARD.endorsedSanctuary,
-        links: [],
-        tags: ['Network Member'],
-      };
-      handleConnectUser(generatedContact);
       setManualUsernameInput('');
+      // Check live Firestore first before creating an ad-hoc card
+      void (async () => {
+        const cloudMatch = await ethicalCardService.lookupCard(q);
+        if (cloudMatch) {
+          handleConnectUser(cloudMatch);
+          return;
+        }
+        const slug = normalizeEthicalUsername(q) || q.replace(/\s+/g, '-');
+        const generatedContact: EthicalCardProfile = {
+          id: `card-${Date.now()}`,
+          username: slug,
+          name: rawInput,
+          pronouns: 'they/them',
+          title: 'Ethical Community Member',
+          organization: 'Kindred Network',
+          bio: 'Passionate climate & animal advocate.',
+          avatarEmoji: '🌍',
+          location: 'Global',
+          email: `${slug}@kindred.earth`,
+          phone: '+1 (555) 012-3456',
+          website: `https://kindred.earth/u/${slug}`,
+          theme: 'midnight-emerald',
+          impact: {
+            yearsPlantBased: 2.0,
+            co2AvoidedKg: 950,
+            animalLivesProtected: 180,
+            karmaScore: 500,
+          },
+          endorsedSanctuary: MY_ETHICAL_CARD.endorsedSanctuary,
+          links: [],
+          tags: ['Network Member'],
+        };
+        handleConnectUser(generatedContact);
+      })();
     }
   };
 
   const handleSaveProfile = () => {
-    setProfile(prev => ({
-      ...prev,
+    const nextSlug = normalizeEthicalUsername(editUsername) || profile.username;
+    const updatedProfile: EthicalCardProfile = {
+      ...profile,
+      username: nextSlug,
       name: editName,
       pronouns: editPronouns,
       title: editTitle,
@@ -186,12 +236,22 @@ export const EthicalCardScreen: React.FC = () => {
       bio: editBio,
       email: editEmail,
       phone: editPhone,
-      website: editWebsite,
+      website: editWebsite || `https://kindred.earth/u/${nextSlug}`,
       theme: editTheme,
       links: editLinks,
-    }));
+    };
+    setProfile(updatedProfile);
+    setEditUsername(nextSlug);
     setActiveTab('card');
     showToast('✨ Ethical Card & Bio Hub updated successfully!', 'success');
+
+    void ethicalCardService.saveCard(updatedProfile).then(res => {
+      if (!res.ok && res.error) {
+        showToast(res.error, 'error');
+      } else if (res.ok && res.mode === 'cloud') {
+        showToast(`🌐 Published live at kindred.earth/u/${res.username}`, 'success');
+      }
+    });
   };
 
   const handleAddNewLink = () => {
@@ -660,6 +720,20 @@ export const EthicalCardScreen: React.FC = () => {
             contentContainerStyle={styles.editScrollContainer}
           >
             <Text style={styles.editSectionTitle}>Profile Information</Text>
+
+            <View style={styles.formGroup}>
+              <Text style={styles.inputLabel}>Public Handle (kindred.earth/u/...)</Text>
+              <TextInput
+                testID='input-edit-username'
+                style={styles.formInput}
+                value={editUsername}
+                onChangeText={setEditUsername}
+                autoCapitalize='none'
+                autoCorrect={false}
+                placeholder='e.g. alex-rivers'
+                placeholderTextColor='#666'
+              />
+            </View>
 
             <View style={styles.formGroup}>
               <Text style={styles.inputLabel}>Full Name</Text>

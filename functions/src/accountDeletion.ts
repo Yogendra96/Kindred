@@ -24,7 +24,7 @@ export async function purgeUserData(
     await db.recursiveDelete(userRef);
   } else {
     // Fallback for client SDK instances (e.g. unit test environments)
-    const subcollections = ['activities', 'transactions', 'offsets'];
+    const subcollections = ['activities', 'transactions', 'offsets', 'rolodex'];
     for (const sub of subcollections) {
       const snap = await userRef.collection(sub).get();
       if (!snap.empty) {
@@ -34,6 +34,14 @@ export async function purgeUserData(
       }
     }
     await userRef.delete();
+  }
+
+  // 1b. Delete any public Ethical Card(s) published by this user
+  const cards = await db.collection('ethicalCards').where('uid', '==', uid).get();
+  if (!cards.empty) {
+    const cardBatch = db.batch();
+    cards.forEach((doc: any) => cardBatch.delete(doc.ref));
+    await cardBatch.commit();
   }
 
   // 2. Clean up any pending email verification records matching this user

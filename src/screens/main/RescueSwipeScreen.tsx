@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useRef } from 'react';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
 import {
   View,
   Text,
@@ -11,6 +11,7 @@ import {
   Dimensions,
   Animated,
   PanResponder,
+  Linking,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -34,6 +35,7 @@ import { GlassCard } from '../../components/common/GlassCard';
 import { useToast } from '../../contexts/ToastContext';
 import type { AnimalRescueBill } from '../../data/rescueBillsData';
 import { RESCUE_BILLS_DATA } from '../../data/rescueBillsData';
+import { rescueService } from '../../services/RescueService';
 import type { AppStackParamList } from '../../navigation/types';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
@@ -73,6 +75,19 @@ export const RescueSwipeScreen: React.FC = () => {
 
   // Animated position for swipe card
   const position = useRef(new Animated.ValueXY()).current;
+
+  // Hydrate live rescue bills from Firestore when available
+  useEffect(() => {
+    let mounted = true;
+    void rescueService.fetchRescueBills().then(liveBills => {
+      if (mounted && liveBills.length > 0) {
+        setBills(liveBills);
+      }
+    });
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   // Filtered bills based on category
   const filteredBills = useMemo(() => {
@@ -145,6 +160,15 @@ export const RescueSwipeScreen: React.FC = () => {
 
     setCurrentIndex(prev => prev + 1);
     position.setValue({ x: 0, y: 0 });
+
+    // Launch live Stripe Checkout if configured on Cloud Functions
+    void rescueService.createBillCheckoutSession(bill, tier).then(checkout => {
+      if (checkout.mode === 'live' && checkout.checkoutUrl) {
+        Linking.openURL(checkout.checkoutUrl).catch(() => {
+          showToast('Could not open Stripe Checkout.', 'error');
+        });
+      }
+    });
   };
 
   const handleRewind = () => {
