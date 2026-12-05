@@ -4,7 +4,7 @@ import React from 'react';
 export const metadata: Metadata = {
   title: 'Global Vegan Travel & Dining Flashcards — Kindred',
   description:
-    'Travel the world 100% plant-based without language barriers. Native script dining flashcards, hidden trap alerts, and street food vlogs for 12 destinations.',
+    'Travel the world 100% plant-based without language barriers. Native script dining flashcards, hidden trap alerts, and street food guides across featured destinations.',
 };
 
 const COUNTRIES = [
@@ -29,7 +29,7 @@ export default function TravelPage() {
           borderRadius: '12px',
           border: '1px solid #38EF7D',
         }}>
-          12 DESTINATIONS WITH NATIVE DINING CARDS
+          6 FEATURED DESTINATIONS · 12 IN MOBILE APP
         </span>
         <h1 style={{ fontSize: '40px', fontWeight: '900', marginTop: '12px', marginBottom: '8px' }}>
           Vegan World Travel

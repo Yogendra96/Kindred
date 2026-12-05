@@ -294,8 +294,8 @@ export default async function RescuesPage({
                 />
               </div>
             </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <div>
+            <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '12px' }}>
+              <div style={{ whiteSpace: 'nowrap' }}>
                 <span style={{ fontSize: '11px', color: 'rgba(255,255,255,0.5)' }}>Bill Amount: </span>
                 <span style={{ fontSize: '18px', fontWeight: '900', color: '#38EF7D' }}>
                   ${Number(bill.totalBillAmount).toFixed(2).replace(/\.00$/, '')}
@@ -317,7 +317,7 @@ export default async function RescuesPage({
       <h2 style={{ fontSize: '22px', fontWeight: '800', marginBottom: '16px', color: '#fff' }}>
         🏡 Verified Partner Sanctuaries
       </h2>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '20px' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(360px, 100%), 1fr))', gap: '20px' }}>
         {RESCUES.map(rescue => (
           <div
             key={rescue.id}
@@ -344,8 +344,8 @@ export default async function RescuesPage({
               <span style={{ color: '#F2C94C', fontWeight: '700' }}>🚨 Urgent Need: </span>
               <span style={{ color: 'rgba(255,255,255,0.8)' }}>{rescue.urgentNeed}</span>
             </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <div>
+            <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '12px' }}>
+              <div style={{ whiteSpace: 'nowrap' }}>
                 <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.5)' }}>Sponsor Meal: </span>
                 <span style={{ fontSize: '18px', fontWeight: '900', color: '#38EF7D' }}>${rescue.mealCost}</span>
               </div>

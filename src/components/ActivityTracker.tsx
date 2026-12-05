@@ -3,8 +3,8 @@ import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 // import DateTimePicker from '@react-native-community/datetimepicker';
 import NetInfo from '@react-native-community/netinfo';
-import auth from '@react-native-firebase/auth';
 import firestore from '@react-native-firebase/firestore';
+import { getSafeCurrentUser } from '../utils/firebaseSafe';
 import { format, subDays, eachDayOfInterval, isWithinInterval } from 'date-fns';
 import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import {
@@ -116,7 +116,7 @@ const ActivityTracker: React.FC = () => {
 
   const handleActivityCompletion = useCallback(
     async (activity: Activity, isSync = false) => {
-      const user = auth().currentUser;
+      const user = getSafeCurrentUser();
       if (!user) return;
 
       try {
@@ -208,7 +208,7 @@ const ActivityTracker: React.FC = () => {
   }, [handleActivityCompletion]);
 
   const fetchActivities = useCallback(async () => {
-    const user = auth().currentUser;
+    const user = getSafeCurrentUser();
     if (!user) return;
 
     try {

@@ -8,7 +8,7 @@ import {
   Platform,
   RefreshControl,
 } from 'react-native';
-import auth from '@react-native-firebase/auth';
+import { getSafeCurrentUser } from '../../utils/firebaseSafe';
 import { carbonTwinEngine } from '../../services/CarbonTwinEngine';
 import { ImmersiveDashboard } from '../../components/ImmersiveDashboard';
 import { useToast } from '../../contexts/ToastContext';
@@ -21,7 +21,7 @@ import { SubScreenHeader } from '../../components/common/SubScreenHeader';
 const CarbonTwinScreen = () => {
   const [status, setStatus] = useState('Idle');
   const { showToast } = useToast();
-  const user = auth().currentUser;
+  const user = getSafeCurrentUser();
   const profileName = user?.displayName || 'Eco Explorer';
 
   const [refreshing, setRefreshing] = useState(false);

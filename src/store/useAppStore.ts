@@ -19,9 +19,33 @@ export interface UserPreferences {
   language?: 'en' | 'hi' | 'es';
 }
 
+export interface DailyCarbonLog {
+  date: string;
+  total: number;
+  transportation: number;
+  food: number;
+  energy: number;
+  waste: number;
+  actionsCount: number;
+}
+
+const getTodayKey = (): string => new Date().toISOString().slice(0, 10);
+
+const createEmptyDailyLog = (date = getTodayKey()): DailyCarbonLog => ({
+  date,
+  total: 0,
+  transportation: 0,
+  food: 0,
+  energy: 0,
+  waste: 0,
+  actionsCount: 0,
+});
+
 interface AppState {
   preferences: UserPreferences;
+  dailyCarbonLog: DailyCarbonLog;
   updatePreferences: (prefs: Partial<UserPreferences>) => void;
+  logCarbonActivity: (type: string, amount: number) => void;
   resetPreferences: () => void;
 }
 
@@ -39,10 +63,32 @@ export const useAppStore = create<AppState>()(
   persist(
     set => ({
       preferences: defaultPreferences,
+      dailyCarbonLog: createEmptyDailyLog(),
       updatePreferences: prefs =>
         set(state => ({
           preferences: { ...state.preferences, ...prefs },
         })),
+      logCarbonActivity: (type, amount) =>
+        set(state => {
+          const today = getTodayKey();
+          const current =
+            state.dailyCarbonLog?.date === today
+              ? state.dailyCarbonLog
+              : createEmptyDailyLog(today);
+          const key =
+            type === 'transportation' || type === 'food' || type === 'energy' || type === 'waste'
+              ? type
+              : null;
+          return {
+            dailyCarbonLog: {
+              ...current,
+              date: today,
+              total: Number((current.total + amount).toFixed(2)),
+              ...(key ? { [key]: Number((current[key] + amount).toFixed(2)) } : {}),
+              actionsCount: current.actionsCount + 1,
+            },
+          };
+        }),
       resetPreferences: () => set({ preferences: defaultPreferences }),
     }),
     {

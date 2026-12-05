@@ -1,45 +1,40 @@
-import type { Metadata } from 'next';
 import React from 'react';
+import type { Metadata } from 'next';
+import { SpaceBackdrop } from '../components/SpaceBackdrop';
+import {
+  LeafEmblemIcon,
+  BriefcaseIcon,
+  StorefrontIcon,
+  HouseIcon,
+  PawIcon,
+  GlobeIcon,
+  QrCardIcon,
+  BroadcastIcon,
+  ShieldCheckIcon,
+} from '../components/KindredIcons';
 
 export const metadata: Metadata = {
-  title: 'Kindred — The Ethical, Plant-Based & Planet-Positive Super-App',
+  title: 'Kindred — Vegan Discovery, Carbon Tracking & Cruelty-Free Ecosystem',
   description:
-    'Discover cruelty-free jobs, 100% vegan homestays, plant-based marketplace, sanctuary micro-donations, and global travel guides. Sparing animal lives & reducing carbon together.',
-  keywords: [
-    'vegan jobs',
-    'cruelty-free marketplace',
-    'vegan airbnb',
-    'animal sanctuary donations',
-    'how to be vegan in japan',
-    'veggregator',
-    'ethical shopping',
-  ],
+    'Discover cruelty-free careers, plant-based products, vegan travel destinations, ethical stays, and transparent animal rescue sponsorship with Kindred.',
   openGraph: {
-    title: 'Kindred — The Ethical & Cruelty-Free Super-App',
-    description: 'Sparing animal lives, offsetting carbon, and connecting conscious humans worldwide.',
-    url: 'https://kindred.earth',
-    siteName: 'Kindred',
-    images: [
-      {
-        url: 'https://kindred.earth/og-image.png',
-        width: 1200,
-        height: 630,
-        alt: 'Kindred Ethical Platform',
-      },
-    ],
-    locale: 'en_US',
+    title: 'Kindred — Cruelty-Free Discovery & Animal Sanctuary Impact',
+    description:
+      'Ethical careers, 100% plant-based marketplace, vegan travel guides, and micro-funded sanctuary rescue sponsorships.',
     type: 'website',
   },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Kindred — The Ethical & Cruelty-Free Super-App',
-    description: 'Cruelty-Free Careers, Vegan Stays, Sanctuary Rescue Hub, and Veggregator Marketplace.',
-    site: '@kindred_earth',
-  },
-  other: {
-    'apple-itunes-app': 'app-id=kindred, app-argument=https://kindred.earth',
-  },
 };
+
+const NAV_ITEMS = [
+  { href: '/jobs', label: 'Careers', Icon: BriefcaseIcon, color: '#38EF7D' },
+  { href: '/veggregator', label: 'Veggregator', Icon: StorefrontIcon, color: '#00B4DB' },
+  { href: '/stays', label: 'Stays', Icon: HouseIcon, color: '#A78BFA' },
+  { href: '/rescues', label: 'Rescues', Icon: PawIcon, color: '#FF6B8B' },
+  { href: '/travel', label: 'Travel', Icon: GlobeIcon, color: '#38BDF8' },
+  { href: '/card', label: 'Card', Icon: QrCardIcon, color: '#38EF7D' },
+  { href: '/beacon', label: 'Beacon', Icon: BroadcastIcon, color: '#38EF7D' },
+  { href: '/assurance', label: 'Assurance', Icon: ShieldCheckIcon, color: '#38EF7D' },
+];
 
 export default function RootLayout({
   children,
@@ -49,169 +44,438 @@ export default function RootLayout({
   return (
     <html lang="en">
       <head>
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <link rel="icon" href="/favicon.ico" />
-        <style dangerouslySetInnerHTML={{ __html: globalStyles }} />
+        <meta charSet="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="theme-color" content="#080C10" />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet"
+        />
+        <style>{globalCss}</style>
       </head>
       <body>
-        {/* Navigation Bar */}
-        <header className="nav-header">
-          <div className="nav-container">
-            <a href="/" className="nav-logo">
-              <span className="logo-icon">🌱</span>
-              <span className="logo-text">Kindred</span>
-              <span className="logo-badge">PORTAL</span>
-            </a>
+        <SpaceBackdrop />
 
-            <nav className="nav-links">
-              <a href="/jobs">💼 Careers</a>
-              <a href="/veggregator">🛒 Veggregator</a>
-              <a href="/stays">🏡 Vegan Stays</a>
-              <a href="/rescues">🐾 Rescues</a>
-              <a href="/assurance">🛡️ Assurance</a>
-              <a href="/card">📇 Card</a>
-              <a href="/beacon">📡 Beacon</a>
+        <div className="app-shell">
+          {/* Spatial Glass Navigation Header */}
+          <header className="navbar">
+            <div className="nav-container">
+              <a href="/" className="logo">
+                <span className="logo-emblem" aria-hidden="true">
+                  <LeafEmblemIcon size={18} />
+                </span>
+                <span className="logo-text">Kindred</span>
+                <span className="logo-badge">SPATIAL</span>
+              </a>
+
+              <nav className="nav-links" aria-label="Main navigation">
+                {NAV_ITEMS.map(({ href, label, Icon, color }) => (
+                  <a key={href} href={href} className="nav-item">
+                    <span className="nav-icon" style={{ color }}>
+                      <Icon size={15} />
+                    </span>
+                    <span>{label}</span>
+                  </a>
+                ))}
+              </nav>
+
+              <a href="kindred://home" className="btn-get-app">
+                Open App
+              </a>
+            </div>
+            <nav className="mobile-nav-strip" aria-label="Mobile navigation">
+              {NAV_ITEMS.map(({ href, label, Icon, color }) => (
+                <a key={href} href={href} className="mobile-nav-pill">
+                  <span style={{ color, display: 'inline-flex' }}>
+                    <Icon size={14} />
+                  </span>
+                  <span>{label}</span>
+                </a>
+              ))}
             </nav>
+          </header>
 
-            <a href="kindred://home" className="btn-get-app">
-              Open Kindred App
-            </a>
-          </div>
-        </header>
+          {/* Main Content */}
+          <main className="main-content">{children}</main>
 
-        {/* Main Content */}
-        <main>{children}</main>
-
-        {/* Footer */}
-        <footer className="footer">
-          <div className="footer-container">
-            <div className="footer-col">
-              <div className="footer-logo">
-                <span className="logo-icon">🌱</span> Kindred
+          {/* Spatial Obsidian Footer */}
+          <footer className="footer">
+            <div className="footer-container">
+              <div className="footer-col">
+                <a href="/" className="logo" style={{ marginBottom: '12px' }}>
+                  <span className="logo-emblem" aria-hidden="true">
+                    <LeafEmblemIcon size={17} />
+                  </span>
+                  <span className="logo-text">Kindred</span>
+                </a>
+                <p className="footer-desc">
+                  Building verified digital ecosystems for climate transparency, privacy-first community, and direct animal sanctuary rescue.
+                </p>
               </div>
-              <p className="footer-desc">
-                The world’s first unified cruelty-free & planet-positive ecosystem. Sparing animal lives, empowering independent plant makers, and restoring the Earth.
-              </p>
-            </div>
-            <div className="footer-col">
-              <h4>Ecosystem</h4>
-              <ul>
-                <li><a href="/jobs">Cruelty-Free Job Board</a></li>
-                <li><a href="/veggregator">Veggregator Marketplace</a></li>
-                <li><a href="/stays">Sanctuary Homestays</a></li>
-                <li><a href="/rescues">Sponsor Rescued Animals</a></li>
-                <li><a href="/assurance">Sanctuary Emergency Pool</a></li>
-                <li><a href="/beacon">Crossed Paths Radar</a></li>
-                <li><a href="/card">Tree-Free Ethical Cards</a></li>
-              </ul>
-            </div>
-            <div className="footer-col">
-              <h4>Mobile Apps</h4>
-              <p className="footer-sub">Experience real-time background eco-tracking, AI vision scanner & fuzzed proximity meetups:</p>
-              <div className="store-buttons">
-                <a href="#" className="store-pill">🍏 iOS App Store</a>
-                <a href="#" className="store-pill">🤖 Google Play</a>
+              <div className="footer-col">
+                <h4>Discovery</h4>
+                <ul>
+                  <li><a href="/jobs">Cruelty-Free Jobs</a></li>
+                  <li><a href="/veggregator">Veggregator Shop</a></li>
+                  <li><a href="/stays">Vegan Stays &amp; Sanctuaries</a></li>
+                  <li><a href="/travel">Vegan World Travel</a></li>
+                </ul>
+              </div>
+              <div className="footer-col">
+                <h4>Impact &amp; Trust</h4>
+                <ul>
+                  <li><a href="/rescues">Sponsor Sanctuary Meals</a></li>
+                  <li><a href="/assurance">Sanctuary Assurance Pool</a></li>
+                  <li><a href="/card">Ethical Bio Card</a></li>
+                  <li><a href="/beacon">Kindred Beacon Radar</a></li>
+                  <li><a href="/privacy">Privacy Policy (DPDP &amp; GDPR)</a></li>
+                  <li><a href="/terms">Terms of Service</a></li>
+                </ul>
+              </div>
+              <div className="footer-col">
+                <h4>Mobile Experience</h4>
+                <p className="footer-sub">Download the spatial dark-mode app for iOS &amp; Android.</p>
+                <div className="store-buttons">
+                  <a href="/#mobile-app" className="store-pill">App Store</a>
+                  <a href="/#mobile-app" className="store-pill">Google Play</a>
+                </div>
               </div>
             </div>
-          </div>
-          <div className="footer-bottom">
-            <p>© 2026 Kindred Earth Inc. All rights reserved. 100% Cruelty-Free & Carbon-Neutral.</p>
-            <div style={{ marginTop: '8px', display: 'flex', justifyContent: 'center', gap: '16px' }}>
-              <a href="/privacy" style={{ color: 'rgba(255,255,255,0.65)' }}>Privacy Policy</a>
-              <span>·</span>
-              <a href="/terms" style={{ color: 'rgba(255,255,255,0.65)' }}>Terms of Service</a>
-              <span>·</span>
-              <a href="mailto:grievance@kindred.earth" style={{ color: 'rgba(255,255,255,0.65)' }}>Data Grievance</a>
+            <div className="footer-bottom">
+              <p>&copy; {new Date().getFullYear()} Kindred Earth Inc. · Built for the planet and every living being.</p>
             </div>
-          </div>
-        </footer>
+          </footer>
+        </div>
       </body>
     </html>
   );
 }
 
-const globalStyles = `
-  * { box-sizing: border-box; margin: 0; padding: 0; }
+const globalCss = `
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html {
+    background-color: #080C10;
+    color: #FFFFFF;
+    scroll-behavior: smooth;
+  }
   body {
-    background-color: #0A0F1D;
-    color: #F8FAFC;
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-    line-height: 1.5;
+    background: linear-gradient(180deg, #080C10 0%, #0F161E 60%, #17222E 100%);
+    background-attachment: fixed;
+    color: #FFFFFF;
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+    line-height: 1.55;
+    overflow-x: hidden;
   }
   a { color: inherit; text-decoration: none; }
-  .nav-header {
-    background: rgba(10, 15, 29, 0.85);
-    backdrop-filter: blur(12px);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+
+  /* Mobile SpaceBackground Replica */
+  .space-backdrop {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 0;
+  }
+  .space-nebula-emerald {
+    position: absolute;
+    top: -120px;
+    left: -140px;
+    width: 560px;
+    height: 560px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(17, 153, 142, 0.16) 0%, rgba(56, 239, 125, 0.05) 45%, transparent 72%);
+    filter: blur(20px);
+  }
+  .space-nebula-air {
+    position: absolute;
+    bottom: -140px;
+    right: -120px;
+    width: 580px;
+    height: 580px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(0, 180, 219, 0.14) 0%, rgba(0, 131, 176, 0.04) 50%, transparent 72%);
+    filter: blur(24px);
+  }
+  .space-earth-wrap {
+    position: absolute;
+    top: 76px;
+    right: -85px;
+    width: 300px;
+    height: 300px;
+    opacity: 0.78;
+    animation: earthSpin 52s linear infinite;
+  }
+  .space-earth-svg {
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 0 36px rgba(37, 117, 252, 0.25));
+  }
+  .space-star {
+    position: absolute;
+    border-radius: 50%;
+    animation: starTwinkle 2.8s ease-in-out infinite alternate;
+  }
+  @keyframes cometPass {
+    0% { opacity: 0; transform: translate3d(0, 0, 0) rotate(32deg); }
+    8% { opacity: 0.78; }
+    24% { opacity: 0; transform: translate3d(125vw, 55vh, 0) rotate(32deg); }
+    100% { opacity: 0; }
+  }
+  .space-comet {
+    position: absolute;
+    top: 16%;
+    left: -140px;
+    width: 120px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.78), #38EF7D);
+    border-radius: 999px;
+    transform: rotate(32deg);
+    opacity: 0;
+    animation: cometPass 10s ease-in-out 0.4s infinite;
+  }
+  @keyframes earthSpin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  @keyframes starTwinkle {
+    0% { opacity: 0.15; transform: scale(0.9); }
+    100% { opacity: 0.85; transform: scale(1.1); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .space-earth-wrap, .space-star, .space-comet { animation: none; }
+  }
+
+  .app-shell {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+
+  /* Shared Spatial GlassSurface matching src/components/common/GlassCard.tsx */
+  .glass-card {
+    background: rgba(255, 255, 255, 0.045);
+    backdrop-filter: blur(22px) saturate(165%);
+    -webkit-backdrop-filter: blur(22px) saturate(165%);
+    border: 1px solid rgba(255, 255, 255, 0.085);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 18px 42px rgba(0, 0, 0, 0.35);
+    border-radius: 20px;
+  }
+
+  /* Header Navbar */
+  .navbar {
     position: sticky;
     top: 0;
-    z-index: 100;
+    z-index: 50;
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    background: rgba(8, 12, 16, 0.72);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   }
   .nav-container {
-    max-width: 1200px;
+    max-width: 1240px;
     margin: 0 auto;
-    padding: 16px 24px;
+    padding: 12px 24px;
     display: flex;
+    align-items: center;
     justify-content: space-between;
-    align-items: center;
+    gap: 16px;
   }
-  .nav-logo {
-    display: flex;
+  .logo {
+    display: inline-flex;
     align-items: center;
-    gap: 8px;
-    font-size: 20px;
+    gap: 10px;
     font-weight: 800;
+    font-size: 19px;
+    letter-spacing: -0.03em;
+    flex-shrink: 0;
+  }
+  .logo-emblem {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, rgba(17, 153, 142, 0.28), rgba(56, 239, 125, 0.16));
+    border: 1px solid rgba(56, 239, 125, 0.35);
+    color: #38EF7D;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
   }
   .logo-badge {
-    background: rgba(56, 239, 125, 0.15);
+    background: rgba(56, 239, 125, 0.12);
     color: #38EF7D;
-    font-size: 10px;
-    padding: 2px 6px;
-    border-radius: 6px;
-    border: 1px solid #38EF7D;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    padding: 2px 7px;
+    border-radius: 999px;
+    border: 1px solid rgba(56, 239, 125, 0.35);
   }
   .nav-links {
     display: flex;
-    gap: 24px;
-    font-size: 14px;
-    font-weight: 600;
-    color: rgba(255, 255, 255, 0.75);
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
   }
-  .nav-links a:hover { color: #38EF7D; }
-  .btn-get-app {
-    background: #38EF7D;
-    color: #0A0F1D;
-    padding: 8px 18px;
-    border-radius: 20px;
+  .nav-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 9px;
+    border-radius: 999px;
     font-size: 13px;
-    font-weight: 800;
-    transition: transform 0.15s ease;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.78);
+    transition: background 0.18s ease, color 0.18s ease;
+    white-space: nowrap;
   }
-  .btn-get-app:hover { transform: scale(1.04); }
+  .nav-item:hover {
+    background: rgba(255, 255, 255, 0.07);
+    color: #FFFFFF;
+  }
+  .nav-icon {
+    display: inline-flex;
+    align-items: center;
+  }
+  .btn-get-app {
+    background: linear-gradient(135deg, #38EF7D, #11998E);
+    color: #061014;
+    padding: 8px 18px;
+    border-radius: 999px;
+    font-weight: 800;
+    font-size: 13px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    box-shadow: 0 6px 20px rgba(56, 239, 125, 0.25);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .btn-get-app:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 10px 26px rgba(56, 239, 125, 0.35);
+  }
+
+  .mobile-nav-strip {
+    display: none;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    gap: 8px;
+    padding: 8px 16px 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    -webkit-overflow-scrolling: touch;
+  }
+  .mobile-nav-strip::-webkit-scrollbar {
+    display: none;
+  }
+  .mobile-nav-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    background: rgba(255, 255, 255, 0.055);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: rgba(255, 255, 255, 0.88);
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+  .mobile-nav-pill:hover {
+    color: #FFFFFF;
+    border-color: rgba(56, 239, 125, 0.45);
+  }
+
+  .main-content {
+    flex: 1;
+  }
+  /* Elevate legacy inline-styled subpage panels & CTAs into 2026 Spatial Glass */
+  .main-content [style*="rgba(255, 255, 255, 0.04)"],
+  .main-content [style*="rgba(255,255,255,0.04)"],
+  .main-content [style*="rgba(255, 255, 255, 0.03)"],
+  .main-content [style*="rgba(255,255,255,0.03)"],
+  .main-content [style*="rgba(255, 255, 255, 0.05)"],
+  .main-content [style*="rgba(255,255,255,0.05)"] {
+    backdrop-filter: blur(22px) saturate(165%);
+    -webkit-backdrop-filter: blur(22px) saturate(165%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.11), 0 16px 38px rgba(0, 0, 0, 0.32);
+  }
+  .main-content a[style*="#38EF7D"][style*="padding"],
+  .main-content button[style*="#38EF7D"] {
+    background: linear-gradient(135deg, #38EF7D, #11998E) !important;
+    color: #061014 !important;
+    box-shadow: 0 8px 24px rgba(56, 239, 125, 0.24);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .main-content a[style*="#FF6B8B"][style*="padding"],
+  .main-content button[style*="#FF6B8B"] {
+    background: linear-gradient(135deg, #FF6B8B, #FF8E53) !important;
+    color: #090C12 !important;
+    box-shadow: 0 8px 24px rgba(255, 107, 139, 0.24);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  /* Keep top status pills crisp & opaque enough when stars animate behind them */
+  .main-content span[style*="border-radius: 12px"],
+  .main-content span[style*="borderRadius"] {
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+
+  /* Footer */
   .footer {
     border-top: 1px solid rgba(255, 255, 255, 0.08);
-    background: #060913;
-    padding: 48px 24px 24px;
-    margin-top: 80px;
+    background: rgba(8, 12, 16, 0.78);
+    backdrop-filter: blur(18px);
+    padding: 52px 24px 28px;
+    margin-top: 88px;
   }
   .footer-container {
     max-width: 1200px;
     margin: 0 auto;
     display: grid;
-    grid-template-columns: 2fr 1fr 1.5fr;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
     gap: 40px;
   }
-  .footer-logo { font-size: 18px; font-weight: 800; margin-bottom: 12px; }
-  .footer-desc { color: rgba(255, 255, 255, 0.6); font-size: 13px; max-width: 320px; }
-  .footer-col h4 { font-size: 14px; margin-bottom: 16px; color: #fff; }
-  .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 13px; color: rgba(255, 255, 255, 0.65); }
+  .footer-desc { color: rgba(255, 255, 255, 0.58); font-size: 13.5px; line-height: 1.6; }
+  .footer-col h4 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: rgba(255, 255, 255, 0.45); margin-bottom: 14px; font-weight: 800; }
+  .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 9px; font-size: 14px; color: rgba(255, 255, 255, 0.76); }
   .footer-col ul a:hover { color: #38EF7D; }
-  .footer-sub { font-size: 13px; color: rgba(255, 255, 255, 0.6); margin-bottom: 14px; }
-  .store-buttons { display: flex; gap: 10px; }
-  .store-pill { background: rgba(255, 255, 255, 0.08); padding: 8px 14px; border-radius: 8px; font-size: 12px; font-weight: 700; border: 1px solid rgba(255, 255, 255, 0.12); }
-  .footer-bottom { max-width: 1200px; margin: 40px auto 0; padding-top: 20px; border-top: 1px solid rgba(255, 255, 255, 0.05); text-align: center; color: rgba(255, 255, 255, 0.4); font-size: 12px; }
-  @media (max-width: 768px) {
+  .footer-sub { font-size: 13px; color: rgba(255, 255, 255, 0.58); margin-bottom: 14px; }
+  .store-buttons { display: flex; gap: 10px; flex-wrap: wrap; }
+  .store-pill {
+    background: rgba(255, 255, 255, 0.06);
+    padding: 8px 14px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 700;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    transition: border-color 0.18s ease, background 0.18s ease;
+  }
+  .store-pill:hover {
+    border-color: rgba(56, 239, 125, 0.45);
+    background: rgba(56, 239, 125, 0.08);
+  }
+  .footer-bottom {
+    max-width: 1200px;
+    margin: 40px auto 0;
+    padding-top: 20px;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    text-align: center;
+    color: rgba(255, 255, 255, 0.42);
+    font-size: 12px;
+  }
+
+  @media (max-width: 1024px) {
     .nav-links { display: none; }
+    .mobile-nav-strip { display: flex; }
+  }
+  @media (max-width: 768px) {
     .footer-container { grid-template-columns: 1fr; }
+    .space-earth-wrap { width: 220px; height: 220px; top: 96px; right: -70px; opacity: 0.55; }
   }
 `;

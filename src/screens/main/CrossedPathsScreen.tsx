@@ -10,6 +10,7 @@ import {
   Alert,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import {
   ArrowLeft,
@@ -45,6 +46,7 @@ type FilterTab = 'all' | 'mutual' | 'frequent';
 
 export const CrossedPathsScreen: React.FC = () => {
   const navigation = useNavigation<NavigationProp>();
+  const insets = useSafeAreaInsets();
   const { showToast } = useToast();
 
   const [settings, setSettings] = useState(DEFAULT_BEACON_SETTINGS);
@@ -108,7 +110,7 @@ export const CrossedPathsScreen: React.FC = () => {
     <View style={styles.container}>
       <SpaceBackground>
         {/* Header */}
-        <View style={styles.header}>
+        <View style={[styles.header, { paddingTop: Math.max(insets.top + 8, 56) }]}>
           <TouchableOpacity
             style={styles.backButton}
             onPress={() => navigation.goBack()}

@@ -27,7 +27,7 @@ export default function TermsOfServicePage() {
         Kindred Terms of Service
       </h1>
       <p style={{ color: 'rgba(255,255,255,0.75)', fontSize: '16px', marginBottom: '32px' }}>
-        Welcome to Kindred. By creating an account or accessing kinded.earth services, you agree to
+        Welcome to Kindred. By creating an account or accessing kindred.earth services, you agree to
         uphold our community standards for safety, transparency, and cruelty-free collaboration.
       </p>
 

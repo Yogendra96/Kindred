@@ -1,7 +1,7 @@
 import type { CarbonData } from './CarbonFootprintCard';
 import { Ionicons } from '@expo/vector-icons';
-import auth from '@react-native-firebase/auth';
 import firestore from '@react-native-firebase/firestore';
+import { getSafeCurrentUser } from '../utils/firebaseSafe';
 import { useTheme } from '../theme/ThemeProvider';
 import { useEffect, useState, useMemo } from 'react';
 import React from 'react';
@@ -47,7 +47,7 @@ const EcoTips: React.FC<Props> = ({ carbonData, onTipPress }) => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const user = auth().currentUser;
+    const user = getSafeCurrentUser();
     if (!user) return;
 
     const unsubscribe = firestore()
@@ -77,7 +77,7 @@ const EcoTips: React.FC<Props> = ({ carbonData, onTipPress }) => {
   }, []);
 
   const _handleTipCompletion = async (tip: EcoTip) => {
-    const user = auth().currentUser;
+    const user = getSafeCurrentUser();
     if (!user) return;
 
     const tipRef = firestore()

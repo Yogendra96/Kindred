@@ -10,6 +10,7 @@ import {
   Share,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import {
   ArrowLeft,
@@ -44,6 +45,7 @@ type ActiveTab = 'claims' | 'underwrite' | 'submit';
 
 export const SanctuaryAssuranceScreen: React.FC = () => {
   const navigation = useNavigation<NavigationProp>();
+  const insets = useSafeAreaInsets();
   const { showToast } = useToast();
 
   const [activeTab, setActiveTab] = useState<ActiveTab>('claims');
@@ -159,7 +161,7 @@ export const SanctuaryAssuranceScreen: React.FC = () => {
     <View style={styles.container}>
       <SpaceBackground>
         {/* Header */}
-        <View style={styles.header}>
+        <View style={[styles.header, { paddingTop: Math.max(insets.top + 8, 56) }]}>
           <TouchableOpacity
             style={styles.backButton}
             onPress={() => navigation.goBack()}
@@ -185,13 +187,15 @@ export const SanctuaryAssuranceScreen: React.FC = () => {
         {/* Global Pool Stats Hero */}
         <View style={styles.statsHeroBar}>
           <View style={styles.statBox}>
-            <Text style={styles.statVal}>${poolStats.totalReservesUsdc.toLocaleString()}</Text>
+            <Text style={styles.statVal}>
+              ${poolStats.totalReservesUsdc.toLocaleString('en-US')}
+            </Text>
             <Text style={styles.statLbl}>Community Reserves</Text>
           </View>
           <View style={styles.statDivider} />
           <View style={styles.statBox}>
             <Text style={[styles.statVal, { color: '#38EF7D' }]}>
-              ${poolStats.totalClaimsPaidUsdc.toLocaleString()}
+              ${poolStats.totalClaimsPaidUsdc.toLocaleString('en-US')}
             </Text>
             <Text style={styles.statLbl}>Claims Disbursed</Text>
           </View>

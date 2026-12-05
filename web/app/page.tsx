@@ -1,327 +1,721 @@
 import React from 'react';
+import {
+  BriefcaseIcon,
+  StorefrontIcon,
+  HouseIcon,
+  PawIcon,
+  GlobeIcon,
+  QrCardIcon,
+  BroadcastIcon,
+  ShieldCheckIcon,
+  ArrowUpRightIcon,
+  LeafEmblemIcon,
+} from '../components/KindredIcons';
+
+const PILLARS = [
+  {
+    Icon: PawIcon,
+    badge: 'SPONSOR BILLS',
+    title: 'Animal Rescue Micro-Sponsorship',
+    desc: 'Sponsor verified sanctuary veterinary invoices, formula, and urgent medical care from $5 with direct Stripe transparency.',
+    href: '/rescues',
+    cta: 'View Open Cases',
+    color: '#FF6B8B',
+    tint: 'rgba(255, 107, 139, 0.14)',
+  },
+  {
+    Icon: ShieldCheckIcon,
+    badge: 'ASSURANCE POOL',
+    title: 'Sanctuary Assurance Ledger',
+    desc: 'Audited mutual reserves supporting emergency animal surgeries across partner sanctuaries with public on-chain proof hashes.',
+    href: '/assurance',
+    cta: 'Inspect Ledger',
+    color: '#38EF7D',
+    tint: 'rgba(56, 239, 125, 0.14)',
+  },
+  {
+    Icon: QrCardIcon,
+    badge: 'ZERO-WASTE HUB',
+    title: 'Kindred Ethical Bio Card',
+    desc: 'A climate-positive alternative to Linktree with live CO2 saved metrics, on-screen QR exchange, and 1-tap Apple/Google Contacts.',
+    href: '/card',
+    cta: 'Explore Bio Cards',
+    color: '#38EF7D',
+    tint: 'rgba(17, 153, 142, 0.18)',
+  },
+  {
+    Icon: BroadcastIcon,
+    badge: '350M PRIVACY',
+    title: 'Crossed Paths Beacon',
+    desc: 'Discover mission-aligned advocates nearby using 350m geohash fuzzing and Ghost Mode privacy — zero raw GPS history.',
+    href: '/beacon',
+    cta: 'Explore Privacy Shield',
+    color: '#00B4DB',
+    tint: 'rgba(0, 180, 219, 0.16)',
+  },
+  {
+    Icon: BriefcaseIcon,
+    badge: 'CAREERS',
+    title: 'Cruelty-Free Career Board',
+    desc: 'High-impact climate tech, plant-based food science, and sanctuary operations roles indexed with structured job schemas.',
+    href: '/jobs',
+    cta: 'Browse Open Roles',
+    color: '#38EF7D',
+    tint: 'rgba(56, 239, 125, 0.12)',
+  },
+  {
+    Icon: StorefrontIcon,
+    badge: 'ETHICAL COMMERCE',
+    title: 'Veggregator Marketplace',
+    desc: 'Compare vetted 100% cruelty-free nutrition, clean skincare, and biomaterials across transparent sustainability ratings.',
+    href: '/veggregator',
+    cta: 'Compare Catalog',
+    color: '#F2C94C',
+    tint: 'rgba(242, 201, 76, 0.14)',
+  },
+  {
+    Icon: HouseIcon,
+    badge: 'HOSPITALITY',
+    title: 'Vegan Stays & Farmstays',
+    desc: 'Book cruelty-free ecolodges, sanctuary farmstays, and plant-based retreats verified by local ethical hosts.',
+    href: '/stays',
+    cta: 'Explore Stays',
+    color: '#A78BFA',
+    tint: 'rgba(167, 139, 250, 0.15)',
+  },
+  {
+    Icon: GlobeIcon,
+    badge: 'WORLD GUIDES',
+    title: 'Vegan World Travel',
+    desc: 'Essential plant-based neighborhoods, zero-waste dining indexes, and cultural ordering cards across flagship vegan cities.',
+    href: '/travel',
+    cta: 'View Guides',
+    color: '#38BDF8',
+    tint: 'rgba(56, 189, 248, 0.14)',
+  },
+];
+
+const ESG_METRICS = [
+  { key: 'E', label: 'Environmental', val: 88, gradient: 'linear-gradient(90deg, #11998E, #38EF7D)' },
+  { key: 'S', label: 'Social & Sanctuary', val: 92, gradient: 'linear-gradient(90deg, #0083B0, #00B4DB)' },
+  { key: 'G', label: 'Governance & Audit', val: 84, gradient: 'linear-gradient(90deg, #7F5AF0, #38BDF8)' },
+];
 
 export default function HomePage() {
   return (
-    <div className="home-wrapper">
-      {/* Hero Section */}
-      <section className="hero-section">
-        <div className="hero-badge">
-          <span>✨ 100% Plant-Based & Verified Cruelty-Free</span>
-        </div>
-        <h1 className="hero-title">
-          Live Cruelty-Free.<br />
-          <span className="hero-gradient">Restore the Earth.</span>
-        </h1>
-        <p className="hero-subtitle">
-          The unified super-app and public discovery portal for conscious living. Find plant-based careers, book sanctuary cottages, taste artisan vegan snacks, sponsor rescued farm animals, and travel without barriers.
-        </p>
+    <>
+      <style>{homeCss}</style>
 
-        <div className="hero-actions">
-          <a href="/jobs" className="btn-primary">
-            Explore Vegan Jobs →
-          </a>
-          <a href="/veggregator" className="btn-secondary">
-            Visit Veggregator Shop 🛒
-          </a>
-          <a href="kindred://home" className="btn-app-link">
-            Launch Kindred App 📱
-          </a>
-        </div>
-
-        {/* Live Impact Counters */}
-        <div className="impact-counter-strip">
-          <div className="counter-card">
-            <span className="counter-val">48,250+</span>
-            <span className="counter-label">🐮 Animal Lives Spared</span>
-          </div>
-          <div className="counter-divider" />
-          <div className="counter-card">
-            <span className="counter-val">215,000 kg</span>
-            <span className="counter-label">🌱 CO₂ Emissions Avoided</span>
-          </div>
-          <div className="counter-divider" />
-          <div className="counter-card">
-            <span className="counter-val">5 Global</span>
-            <span className="counter-label">🐾 Sanctuaries Direct-Funded</span>
-          </div>
-          <div className="counter-divider" />
-          <div className="counter-card">
-            <span className="counter-val">12 Countries</span>
-            <span className="counter-label">🌍 Vegan Travel Guides</span>
-          </div>
-        </div>
-      </section>
-
-      {/* 5 Core Pillars Grid */}
-      <section className="pillars-section">
-        <h2 className="section-title">The Kindred Ethical Ecosystem</h2>
-        <p className="section-subtitle">
-          Everything you need to thrive as an ethical human, accessible via web and our native mobile app.
-        </p>
-
-        <div className="pillars-grid">
-          {/* Card 1: Careers */}
-          <div className="pillar-card">
-            <div className="pillar-icon">💼</div>
-            <h3>Cruelty-Free Careers</h3>
-            <p>
-              Verified 100% plant-based employers. Work in food science, sanctuary care, biomaterials, and climate tech without funding animal agriculture.
-            </p>
-            <div className="pillar-tags">
-              <span>Google Jobs Indexed</span>
-              <span>Remote / Hybrid</span>
+      <div className="home-wrap">
+        {/* Split Spatial Hero matching Mobile HomeScreen */}
+        <section className="hero-split">
+          <div className="hero-copy">
+            <div className="hero-status-pill">
+              <span className="pulse-dot" />
+              <span>SPATIAL ECOSYSTEM · WEB &amp; MOBILE SYNC</span>
             </div>
-            <a href="/jobs" className="pillar-link">Browse Job Board →</a>
-          </div>
 
-          {/* Card 2: Veggregator */}
-          <div className="pillar-card">
-            <div className="pillar-icon">🛒</div>
-            <h3>Veggregator Marketplace</h3>
-            <p>
-              Artisan plant cheeses, ethical peanut candy bars, mycelium mushroom leather, and chef-prepared cloud kitchen bowls delivered zero-emissions.
+            <h1 className="hero-title">
+              Track Every Footprint.
+              <br />
+              <span className="hero-gradient-text">Spare Every Life.</span>
+            </h1>
+
+            <p className="hero-subtitle">
+              Kindred unites personal carbon intelligence, cruelty-free commerce, privacy-first community discovery, and verified animal sanctuary rescues inside one cohesive spatial platform.
             </p>
-            <div className="pillar-tags">
-              <span>Zero Palm Oil</span>
-              <span>Independent Makers</span>
+
+            <div className="hero-actions">
+              <a href="/rescues" className="btn-primary">
+                <PawIcon size={17} />
+                <span>Sponsor Sanctuary Bills</span>
+              </a>
+              <a href="/card" className="btn-secondary">
+                <QrCardIcon size={17} />
+                <span>Create Ethical Bio Card</span>
+              </a>
             </div>
-            <a href="/veggregator" className="pillar-link">Shop Storefronts →</a>
+
+            <div className="hero-trust-row">
+              <span className="trust-pill"><strong>42K+</strong> Meals Funded</span>
+              <span className="trust-pill"><strong>350m</strong> Geohash Shield</span>
+              <span className="trust-pill"><strong>GDPR &amp; DPDP</strong> Compliant</span>
+            </div>
           </div>
 
-          {/* Card 3: Vegan Stays */}
-          <div className="pillar-card">
-            <div className="pillar-icon">🏡</div>
-            <h3>Vegan Stays & Homestays</h3>
-            <p>
-              Book 100% plant-based sanctuary cottages, eco-villas, and B&Bs tagged with OpenStreetMap <code>diet:vegan=only</code>. 100% of night fees fund rescued animals.
+          {/* Right: Interactive-Style Mobile Spatial Dashboard Preview */}
+          <div className="hero-preview-col">
+            <div className="glass-card app-frame">
+              <div className="app-frame-top">
+                <div>
+                  <div className="app-frame-eyebrow">LIVE KINDRED DASHBOARD</div>
+                  <div className="app-frame-heading">Spatial Carbon Twin</div>
+                </div>
+                <div className="grade-badge" aria-label="ESG Grade A">A</div>
+              </div>
+
+              {/* SVG Ring Gauge matching HomeScreen.tsx */}
+              <div className="gauge-panel">
+                <div className="gauge-ring-wrap">
+                  <svg viewBox="0 0 120 120" className="gauge-svg">
+                    <defs>
+                      <linearGradient id="webRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stopColor="#38EF7D" />
+                        <stop offset="100%" stopColor="#11998E" />
+                      </linearGradient>
+                    </defs>
+                    <circle
+                      cx="60"
+                      cy="60"
+                      r="48"
+                      fill="none"
+                      stroke="rgba(255,255,255,0.08)"
+                      strokeWidth="9"
+                    />
+                    <circle
+                      cx="60"
+                      cy="60"
+                      r="48"
+                      fill="none"
+                      stroke="url(#webRingGrad)"
+                      strokeWidth="9"
+                      strokeLinecap="round"
+                      strokeDasharray="301.6"
+                      strokeDashoffset="217"
+                      transform="rotate(-90 60 60)"
+                    />
+                  </svg>
+                  <div className="gauge-center">
+                    <span className="gauge-value">4.2</span>
+                    <span className="gauge-unit">kg CO₂</span>
+                  </div>
+                </div>
+
+                <div className="gauge-meta">
+                  <div className="on-track-pill">
+                    <LeafEmblemIcon size={13} />
+                    <span>On Track · -58% today</span>
+                  </div>
+                  <p className="gauge-caption">
+                    Daily ceiling: 10.0 kg CO₂e. Plant-based meals and zero-emission transit synced.
+                  </p>
+                </div>
+              </div>
+
+              {/* ESG Bars matching HomeScreen.tsx */}
+              <div className="esg-panel">
+                <div className="esg-panel-head">
+                  <span>Your ESG Rating</span>
+                  <span className="esg-total">88 / 100</span>
+                </div>
+                {ESG_METRICS.map(item => (
+                  <div key={item.key} className="esg-bar-row">
+                    <span className="esg-letter">{item.key}</span>
+                    <div className="esg-track">
+                      <div
+                        className="esg-fill"
+                        style={{ width: `${item.val}%`, background: item.gradient }}
+                      />
+                    </div>
+                    <span className="esg-num">{item.val}</span>
+                  </div>
+                ))}
+              </div>
+
+              {/* Mini Quick Chips linking directly to live modules */}
+              <div className="preview-chips">
+                <a href="/rescues" className="preview-chip preview-chip-rescue">
+                  <PawIcon size={14} />
+                  <span>Barnaby · $8.50 Formula</span>
+                </a>
+                <a href="/beacon" className="preview-chip preview-chip-beacon">
+                  <BroadcastIcon size={14} />
+                  <span>Beacon Shield Active</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Spatial Bento Pillars */}
+        <section className="section-block">
+          <div className="section-head">
+            <span className="section-eyebrow">ECOSYSTEM MODULES</span>
+            <h2 className="section-title">Designed with the mobile spatial core</h2>
+            <p className="section-sub">
+              Explore live sanctuary sponsorship, encrypted proximity discovery, vegan commerce, and tree-free identity cards from any browser or launch straight into the native app.
             </p>
-            <div className="pillar-tags">
-              <span>Sanctuary Cottages</span>
-              <span>Down-Free Bedding</span>
-            </div>
-            <a href="/stays" className="pillar-link">Find Stays →</a>
           </div>
 
-          {/* Card 4: Rescues */}
-          <div className="pillar-card">
-            <div className="pillar-icon">🐾</div>
-            <h3>Animal Rescue Hub</h3>
+          <div className="pillars-grid">
+            {PILLARS.map(pillar => {
+              const Icon = pillar.Icon;
+              return (
+                <a key={pillar.href} href={pillar.href} className="glass-card pillar-card">
+                  <div className="pillar-top">
+                    <div
+                      className="pillar-icon-wrap"
+                      style={{
+                        backgroundColor: pillar.tint,
+                        color: pillar.color,
+                        borderColor: `${pillar.color}33`,
+                      }}
+                    >
+                      <Icon size={20} />
+                    </div>
+                    <span className="pillar-badge" style={{ color: pillar.color }}>
+                      {pillar.badge}
+                    </span>
+                  </div>
+
+                  <h3>{pillar.title}</h3>
+                  <p>{pillar.desc}</p>
+
+                  <div className="pillar-footer" style={{ color: pillar.color }}>
+                    <span>{pillar.cta}</span>
+                    <ArrowUpRightIcon size={16} />
+                  </div>
+                </a>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* Mobile App Sync CTA Banner */}
+        <section id="mobile-app" className="glass-card cta-banner">
+          <div className="cta-copy">
+            <div className="cta-pill">
+              <LeafEmblemIcon size={14} />
+              <span>iOS &amp; ANDROID · DARK SPATIAL EXPERIENCE</span>
+            </div>
+            <h2>Take Kindred in your pocket</h2>
             <p>
-              Sponsor rescued cows, calves, sheep, and dogs at Catskill, Woodstock, Peepal Farm, and Dean Farm Trust. Micro-donate fresh hay and emergency medicine.
+              Scan products with Reality Lens AI, swipe verified emergency sanctuary bills with Apple/Google Pay, and exchange tree-free QR business cards in person.
             </p>
-            <div className="pillar-tags">
-              <span>100% Transparency</span>
-              <span>Meal Sponsorships</span>
-            </div>
-            <a href="/rescues" className="pillar-link">Sponsor Animals →</a>
           </div>
-
-          {/* Card 5: Travel */}
-          <div className="pillar-card">
-            <div className="pillar-icon">🌍</div>
-            <h3>Global Travel Guides</h3>
-            <p>
-              How to be vegan in Japan, Thailand, Italy, Mexico, India, France and more. Unambiguous native dining flashcards to show waiters plus street food vlogs.
-            </p>
-            <div className="pillar-tags">
-              <span>12 Countries</span>
-              <span>Hidden Trap Alerts</span>
-            </div>
-            <a href="/travel" className="pillar-link">Explore Guides →</a>
+          <div className="cta-buttons">
+            <a href="kindred://home" className="btn-primary">
+              Launch Mobile App
+            </a>
+            <a href="mailto:hello@kindred.earth?subject=Kindred%20Mobile%20Beta%20Access" className="btn-secondary">
+              Request iOS / Android Beta
+            </a>
           </div>
-        </div>
-      </section>
-
-      {/* App Install CTA */}
-      <section className="app-cta-banner">
-        <div className="app-cta-content">
-          <span className="app-cta-badge">MOBILE SUPER-APP</span>
-          <h2>Unlock Background Eco-Tracking & Proximity Dating</h2>
-          <p>
-            Download the native Kindred mobile app to track your daily walking/cycling carbon offsets, scan groceries with our AI Vision camera, and meet local vegans with safe fuzzed radar.
-          </p>
-          <div className="app-cta-buttons">
-            <a href="kindred://home" className="btn-primary">Open in Mobile App</a>
-            <a href="#" className="btn-secondary">Download for iOS</a>
-            <a href="#" className="btn-secondary">Download for Android</a>
-          </div>
-        </div>
-      </section>
-
-      <style dangerouslySetInnerHTML={{ __html: homeStyles }} />
-    </div>
+        </section>
+      </div>
+    </>
   );
 }
 
-const homeStyles = `
-  .home-wrapper {
-    max-width: 1200px;
+const homeCss = `
+  .home-wrap {
+    max-width: 1240px;
     margin: 0 auto;
-    padding: 40px 24px;
+    padding: 44px 24px 24px;
   }
-  .hero-section {
-    text-align: center;
-    padding: 60px 0 50px;
+
+  .hero-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+    gap: 44px;
+    align-items: center;
+    padding: 18px 0 64px;
   }
-  .hero-badge {
-    display: inline-block;
-    background: rgba(56, 239, 125, 0.12);
-    border: 1px solid rgba(56, 239, 125, 0.3);
+
+  .hero-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(56, 239, 125, 0.1);
+    border: 1px solid rgba(56, 239, 125, 0.28);
     color: #38EF7D;
-    font-size: 13px;
-    font-weight: 700;
-    padding: 6px 16px;
-    border-radius: 20px;
-    margin-bottom: 24px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    margin-bottom: 22px;
   }
+  .pulse-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #38EF7D;
+    box-shadow: 0 0 10px #38EF7D;
+  }
+
   .hero-title {
-    font-size: 56px;
-    font-weight: 900;
-    letter-spacing: -1.5px;
-    line-height: 1.1;
+    font-size: clamp(2.4rem, 4.6vw, 3.85rem);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1.07;
     margin-bottom: 20px;
   }
-  .hero-gradient {
-    background: linear-gradient(135deg, #38EF7D 0%, #11998E 100%);
+  .hero-gradient-text {
+    background: linear-gradient(135deg, #38EF7D 0%, #11998E 45%, #00B4DB 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
   }
   .hero-subtitle {
-    font-size: 18px;
-    color: rgba(255, 255, 255, 0.7);
-    max-width: 720px;
-    margin: 0 auto 36px;
-    line-height: 1.6;
+    font-size: 17px;
+    line-height: 1.65;
+    color: rgba(255, 255, 255, 0.68);
+    max-width: 560px;
+    margin-bottom: 28px;
   }
   .hero-actions {
     display: flex;
-    justify-content: center;
-    gap: 16px;
     flex-wrap: wrap;
-    margin-bottom: 50px;
+    gap: 12px;
+    margin-bottom: 28px;
   }
   .btn-primary {
-    background: #38EF7D;
-    color: #0A0F1D;
-    padding: 14px 28px;
-    border-radius: 12px;
-    font-size: 15px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: linear-gradient(135deg, #38EF7D, #11998E);
+    color: #061014;
+    padding: 13px 22px;
+    border-radius: 14px;
     font-weight: 800;
+    font-size: 14px;
+    box-shadow: 0 10px 28px rgba(56, 239, 125, 0.24);
+    transition: transform 0.16s ease, box-shadow 0.16s ease;
+  }
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 34px rgba(56, 239, 125, 0.34);
   }
   .btn-secondary {
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    color: #fff;
-    padding: 14px 28px;
-    border-radius: 12px;
-    font-size: 15px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.055);
+    backdrop-filter: blur(14px);
+    color: #FFFFFF;
+    padding: 13px 20px;
+    border-radius: 14px;
     font-weight: 700;
+    font-size: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    transition: background 0.16s ease, border-color 0.16s ease;
   }
-  .btn-app-link {
-    background: rgba(56, 239, 125, 0.15);
-    border: 1px solid #38EF7D;
-    color: #38EF7D;
-    padding: 14px 28px;
-    border-radius: 12px;
-    font-size: 15px;
+  .btn-secondary:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.24);
+  }
+
+  .hero-trust-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+    color: rgba(255, 255, 255, 0.68);
+  }
+  .trust-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.045);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+  }
+  .trust-pill strong {
+    color: #FFFFFF;
     font-weight: 800;
   }
-  .impact-counter-strip {
-    display: flex;
-    justify-content: space-around;
-    align-items: center;
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 20px;
-    padding: 24px;
-    max-width: 980px;
-    margin: 0 auto;
-    flex-wrap: wrap;
-    gap: 16px;
+
+  /* Live Spatial App Frame mirroring HomeScreen */
+  .app-frame {
+    padding: 22px;
+    border-radius: 24px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.065), rgba(255, 255, 255, 0.03));
   }
-  .counter-card {
+  .app-frame-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+  }
+  .app-frame-eyebrow {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.09em;
+    color: #38EF7D;
+  }
+  .app-frame-heading {
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .grade-badge {
+    width: 36px;
+    height: 36px;
+    border-radius: 12px;
+    background: rgba(56, 239, 125, 0.16);
+    border: 1px solid rgba(56, 239, 125, 0.4);
+    color: #38EF7D;
+    font-weight: 800;
+    font-size: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .gauge-panel {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 16px;
+    border-radius: 18px;
+    background: rgba(8, 12, 16, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    margin-bottom: 14px;
+  }
+  .gauge-ring-wrap {
+    position: relative;
+    width: 108px;
+    height: 108px;
+    flex-shrink: 0;
+  }
+  .gauge-svg { width: 100%; height: 100%; }
+  .gauge-center {
+    position: absolute;
+    inset: 0;
     display: flex;
     flex-direction: column;
     align-items: center;
+    justify-content: center;
   }
-  .counter-val {
-    font-size: 26px;
-    font-weight: 900;
+  .gauge-value { font-size: 24px; font-weight: 800; line-height: 1.05; }
+  .gauge-unit { font-size: 11px; color: rgba(255, 255, 255, 0.6); font-weight: 600; }
+
+  .on-track-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(56, 239, 125, 0.14);
     color: #38EF7D;
-  }
-  .counter-label {
-    font-size: 12px;
-    color: rgba(255, 255, 255, 0.6);
-    margin-top: 4px;
-  }
-  .counter-divider {
-    width: 1px;
-    height: 40px;
-    background: rgba(255, 255, 255, 0.1);
-  }
-  .pillars-section {
-    padding: 60px 0;
-  }
-  .section-title {
-    font-size: 32px;
-    font-weight: 800;
-    text-align: center;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
     margin-bottom: 8px;
   }
-  .section-subtitle {
-    text-align: center;
-    color: rgba(255, 255, 255, 0.65);
-    margin-bottom: 40px;
-    font-size: 16px;
+  .gauge-caption {
+    font-size: 12.5px;
+    color: rgba(255, 255, 255, 0.62);
+    line-height: 1.45;
   }
+
+  .esg-panel {
+    padding: 14px 16px;
+    border-radius: 18px;
+    background: rgba(8, 12, 16, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    margin-bottom: 14px;
+  }
+  .esg-panel-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12.5px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    color: rgba(255, 255, 255, 0.85);
+  }
+  .esg-total { color: #38EF7D; font-weight: 800; }
+  .esg-bar-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 7px;
+  }
+  .esg-bar-row:last-child { margin-bottom: 0; }
+  .esg-letter {
+    width: 16px;
+    font-size: 11.5px;
+    font-weight: 800;
+    color: rgba(255, 255, 255, 0.65);
+  }
+  .esg-track {
+    flex: 1;
+    height: 7px;
+    background: rgba(255, 255, 255, 0.07);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .esg-fill {
+    height: 100%;
+    border-radius: 999px;
+  }
+  .esg-num {
+    width: 24px;
+    text-align: right;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.78);
+  }
+
+  .preview-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .preview-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 12px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 700;
+    transition: transform 0.15s ease;
+  }
+  .preview-chip:hover { transform: translateY(-1px); }
+  .preview-chip-rescue {
+    background: rgba(255, 107, 139, 0.14);
+    border: 1px solid rgba(255, 107, 139, 0.3);
+    color: #FF8DA6;
+  }
+  .preview-chip-beacon {
+    background: rgba(0, 180, 219, 0.14);
+    border: 1px solid rgba(0, 180, 219, 0.3);
+    color: #5CE1FF;
+  }
+
+  /* Ecosystem Grid */
+  .section-block { padding: 24px 0 48px; }
+  .section-head {
+    max-width: 680px;
+    margin-bottom: 30px;
+  }
+  .section-eyebrow {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.09em;
+    color: #38EF7D;
+    margin-bottom: 8px;
+  }
+  .section-title {
+    font-size: clamp(1.7rem, 3vw, 2.3rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    margin-bottom: 8px;
+  }
+  .section-sub {
+    font-size: 15px;
+    color: rgba(255, 255, 255, 0.62);
+  }
+
   .pillars-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-    gap: 24px;
+    grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+    gap: 18px;
   }
   .pillar-card {
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 18px;
-    padding: 28px;
+    padding: 22px;
     display: flex;
     flex-direction: column;
-    transition: transform 0.2s, border-color 0.2s;
+    transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
   }
   .pillar-card:hover {
-    transform: translateY(-4px);
-    border-color: rgba(56, 239, 125, 0.3);
+    transform: translateY(-3px);
+    background: rgba(255, 255, 255, 0.07);
+    border-color: rgba(56, 239, 125, 0.35);
   }
-  .pillar-icon { font-size: 36px; margin-bottom: 14px; }
-  .pillar-card h3 { font-size: 19px; font-weight: 700; margin-bottom: 10px; color: #fff; }
-  .pillar-card p { font-size: 14px; color: rgba(255, 255, 255, 0.65); line-height: 1.5; margin-bottom: 16px; flex: 1; }
-  .pillar-tags { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
-  .pillar-tags span { background: rgba(255, 255, 255, 0.06); font-size: 11px; padding: 4px 8px; border-radius: 6px; color: rgba(255, 255, 255, 0.8); }
-  .pillar-link { color: #38EF7D; font-size: 13px; font-weight: 800; }
-  .app-cta-banner {
-    background: linear-gradient(135deg, rgba(56, 239, 125, 0.15) 0%, rgba(17, 153, 142, 0.1) 100%);
-    border: 1px solid rgba(56, 239, 125, 0.3);
-    border-radius: 24px;
-    padding: 48px;
-    text-align: center;
-    margin-top: 40px;
-  }
-  .app-cta-badge {
-    background: #38EF7D;
-    color: #0A0F1D;
-    font-size: 11px;
-    font-weight: 900;
-    padding: 4px 10px;
-    border-radius: 6px;
-    display: inline-block;
+  .pillar-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
     margin-bottom: 16px;
   }
-  .app-cta-banner h2 { font-size: 32px; font-weight: 800; margin-bottom: 12px; }
-  .app-cta-banner p { font-size: 16px; color: rgba(255, 255, 255, 0.7); max-width: 640px; margin: 0 auto 28px; line-height: 1.5; }
-  .app-cta-buttons { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; }
-  @media (max-width: 768px) {
-    .hero-title { font-size: 38px; }
-    .impact-counter-strip { flex-direction: column; }
-    .counter-divider { display: none; }
+  .pillar-icon-wrap {
+    width: 42px;
+    height: 42px;
+    border-radius: 13px;
+    border: 1px solid;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .pillar-badge {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+  }
+  .pillar-card h3 {
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin-bottom: 8px;
+  }
+  .pillar-card p {
+    font-size: 13.5px;
+    color: rgba(255, 255, 255, 0.62);
+    line-height: 1.55;
+    flex: 1;
+    margin-bottom: 18px;
+  }
+  .pillar-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  /* CTA Banner */
+  .cta-banner {
+    margin-top: 24px;
+    padding: 36px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    background: linear-gradient(135deg, rgba(17, 153, 142, 0.14), rgba(0, 180, 219, 0.08));
+    border-color: rgba(56, 239, 125, 0.25);
+  }
+  .cta-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: #38EF7D;
+    margin-bottom: 8px;
+  }
+  .cta-copy {
+    max-width: 600px;
+  }
+  .cta-copy h2 {
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    margin-bottom: 8px;
+  }
+  .cta-copy p {
+    font-size: 14.5px;
+    color: rgba(255, 255, 255, 0.68);
+  }
+  .cta-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  @media (max-width: 960px) {
+    .hero-split { grid-template-columns: 1fr; gap: 32px; padding-bottom: 42px; }
+  }
+  @media (max-width: 560px) {
+    .home-wrap { padding: 28px 16px 16px; }
+    .gauge-panel { flex-direction: column; align-items: flex-start; }
+    .cta-banner { padding: 24px 20px; }
   }
 `;

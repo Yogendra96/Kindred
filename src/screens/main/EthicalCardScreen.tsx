@@ -12,6 +12,7 @@ import {
   Alert,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import {
   ArrowLeft,
@@ -53,6 +54,7 @@ type ActiveTab = 'card' | 'scan' | 'rolodex' | 'edit';
 
 export const EthicalCardScreen: React.FC = () => {
   const navigation = useNavigation<NavigationProp>();
+  const insets = useSafeAreaInsets();
   const { showToast } = useToast();
 
   const [activeTab, setActiveTab] = useState<ActiveTab>('card');
@@ -313,7 +315,7 @@ export const EthicalCardScreen: React.FC = () => {
     <View style={styles.container}>
       <SpaceBackground>
         {/* Header */}
-        <View style={styles.header}>
+        <View style={[styles.header, { paddingTop: Math.max(insets.top + 8, 56) }]}>
           <TouchableOpacity
             style={styles.backButton}
             onPress={() => navigation.goBack()}
@@ -1087,6 +1089,7 @@ const styles = StyleSheet.create({
   },
   orgLocationRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     gap: 4,
     marginTop: 4,
@@ -1094,6 +1097,7 @@ const styles = StyleSheet.create({
   orgText: {
     fontSize: 11,
     color: '#8E8E93',
+    flexShrink: 1,
   },
   bulletDot: {
     color: '#666',
@@ -1101,6 +1105,7 @@ const styles = StyleSheet.create({
   },
   locationText: {
     fontSize: 11,
+    flexShrink: 1,
     color: '#8E8E93',
   },
   bioText: {

@@ -1,4 +1,5 @@
 import auth from '@react-native-firebase/auth';
+import { getSafeCurrentUser, safeSignOut } from '../../utils/firebaseSafe';
 import functions from '@react-native-firebase/functions';
 
 import React, { useState } from 'react';
@@ -113,7 +114,7 @@ const ProfileScreen = () => {
   const navigation = useNavigation<NavigationProp<Record<string, object | undefined>>>();
   const { showToast } = useToast();
 
-  const user = auth().currentUser;
+  const user = getSafeCurrentUser();
   const preferences = useAppStore(state => state.preferences);
   const updatePreferences = useAppStore(state => state.updatePreferences);
   const wallet = useWallet();
@@ -217,7 +218,7 @@ const ProfileScreen = () => {
         text: 'Sign Out',
         style: 'destructive',
         onPress: () => {
-          auth().signOut();
+          safeSignOut();
           showToast('Signed out. See you next time! 🌿', 'info');
         },
       },
@@ -244,7 +245,7 @@ const ProfileScreen = () => {
                   'Server deleteUserAccount failed, falling back to direct auth delete:',
                   fnErr,
                 );
-                const currentUser = auth().currentUser;
+                const currentUser = getSafeCurrentUser();
                 if (currentUser) {
                   await currentUser.delete();
                 }
@@ -268,7 +269,7 @@ const ProfileScreen = () => {
                       text: 'Sign Out',
                       style: 'destructive',
                       onPress: () => {
-                        auth().signOut();
+                        safeSignOut();
                       },
                     },
                   ],
@@ -296,7 +297,10 @@ const ProfileScreen = () => {
         const trimmed = newName.trim();
         if (trimmed.length > 0) {
           try {
-            await auth().currentUser?.updateProfile({ displayName: trimmed });
+            const currentUser = getSafeCurrentUser();
+            if (currentUser) {
+              await currentUser.updateProfile({ displayName: trimmed });
+            }
             setCustomDisplayName(trimmed);
             showToast(`Display name updated to ${trimmed}!`, 'success');
           } catch (err) {

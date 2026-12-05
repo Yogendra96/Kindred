@@ -10,6 +10,7 @@ class AppDelegate: ExpoAppDelegate {
 
   var reactNativeDelegate: ReactNativeDelegate?
   var reactNativeFactory: ExpoReactNativeFactory?
+  var pendingLaunchOptions: [UIApplication.LaunchOptionsKey: Any]?
 
   override func application(
     _ application: UIApplication,
@@ -21,11 +22,43 @@ class AppDelegate: ExpoAppDelegate {
 
     reactNativeDelegate = delegate
     reactNativeFactory = factory
+    pendingLaunchOptions = launchOptions
 
-    let window = UIWindow(frame: UIScreen.main.bounds)
+    return super.application(application, didFinishLaunchingWithOptions: launchOptions)
+  }
+
+  func application(
+    _ application: UIApplication,
+    configurationForConnecting connectingSceneSession: UISceneSession,
+    options: UIScene.ConnectionOptions
+  ) -> UISceneConfiguration {
+    let config = UISceneConfiguration(
+      name: "Default Configuration",
+      sessionRole: connectingSceneSession.role
+    )
+    config.delegateClass = SceneDelegate.self
+    return config
+  }
+}
+
+class SceneDelegate: UIResponder, UIWindowSceneDelegate {
+  var window: UIWindow?
+
+  func scene(
+    _ scene: UIScene,
+    willConnectTo session: UISceneSession,
+    options connectionOptions: UIScene.ConnectionOptions
+  ) {
+    guard let windowScene = scene as? UIWindowScene else { return }
+    guard let appDelegate = UIApplication.shared.delegate as? AppDelegate,
+          let factory = appDelegate.reactNativeFactory else { return }
+
+    let window = UIWindow(windowScene: windowScene)
     self.window = window
+    appDelegate.window = window
 
-    _ = super.application(application, didFinishLaunchingWithOptions: launchOptions)
+    let launchOptions = appDelegate.pendingLaunchOptions
+    appDelegate.pendingLaunchOptions = nil
 
     factory.startReactNative(
       withModuleName: "Kindred",
@@ -33,7 +66,33 @@ class AppDelegate: ExpoAppDelegate {
       launchOptions: launchOptions
     )
 
-    return true
+    for urlContext in connectionOptions.urlContexts {
+      _ = appDelegate.application(
+        UIApplication.shared,
+        open: urlContext.url,
+        options: [:]
+      )
+    }
+  }
+
+  func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
+    guard let appDelegate = UIApplication.shared.delegate as? AppDelegate else { return }
+    for urlContext in URLContexts {
+      _ = appDelegate.application(
+        UIApplication.shared,
+        open: urlContext.url,
+        options: [:]
+      )
+    }
+  }
+
+  func scene(_ scene: UIScene, continue userActivity: NSUserActivity) {
+    guard let appDelegate = UIApplication.shared.delegate as? AppDelegate else { return }
+    _ = appDelegate.application(
+      UIApplication.shared,
+      continue: userActivity,
+      restorationHandler: { _ in }
+    )
   }
 }
 

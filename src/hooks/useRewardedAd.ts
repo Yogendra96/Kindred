@@ -102,14 +102,18 @@ export const useRewardedAd = (): UseRewardedAdReturn => {
         }
       });
 
-      // Gather EU / UK consent via User Messaging Platform (UMP) before requesting ad
+      // Preload only if consent was already obtained so HomeScreen never ambushes launch with an ad-tracking prompt.
       const initiateAdLoad = async () => {
         try {
-          if (AdsConsent && typeof AdsConsent.gatherConsent === 'function') {
-            await AdsConsent.gatherConsent();
+          if (AdsConsent && typeof AdsConsent.getConsentInfo === 'function') {
+            const info = await AdsConsent.getConsentInfo();
+            if (!info?.canRequestAds) {
+              return;
+            }
           }
         } catch (consentErr) {
-          console.warn('AdMob UMP consent gathering notice:', consentErr);
+          console.warn('AdMob consent status check notice:', consentErr);
+          return;
         }
         if (isMounted) {
           ad.load();
@@ -132,10 +136,21 @@ export const useRewardedAd = (): UseRewardedAdReturn => {
     }
   }, []);
 
-  const show = useCallback(() => {
+  const show = useCallback(async () => {
     if (!RewardedAd) {
       setIsWatched(true);
       setIsLoaded(false);
+      return;
+    }
+    if (!isLoaded && adRef.current) {
+      try {
+        if (AdsConsent && typeof AdsConsent.gatherConsent === 'function') {
+          await AdsConsent.gatherConsent();
+        }
+        adRef.current.load();
+      } catch (err: any) {
+        setAdError(err?.message ?? 'Ad consent unavailable');
+      }
       return;
     }
     if (adRef.current && isLoaded) {

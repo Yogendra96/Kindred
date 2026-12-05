@@ -384,6 +384,8 @@ export default async function UserBioPage({ params }: PageProps) {
             fontWeight: '800',
             padding: '6px 14px',
             borderRadius: '10px',
+            whiteSpace: 'nowrap',
+            flexShrink: 0,
           }}
         >
           Open in App

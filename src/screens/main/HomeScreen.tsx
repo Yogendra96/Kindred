@@ -114,17 +114,16 @@ const HomeScreen = ({ navigation }: any) => {
   const sdg = useSDG();
 
   // ── Rewarded ad hook & consent ──────────────────────────────────────
-  const { isLoaded, isWatched, show, adError } = useRewardedAd();
-  const { preferences } = useAppStore();
+  const { isWatched, show } = useRewardedAd();
+  const { preferences, dailyCarbonLog, logCarbonActivity } = useAppStore();
   const { showToast } = useToast();
   const [adRequested, setAdRequested] = useState(false);
 
-  // Extract needed data from hooks
-  const totalCarbon = carbon.currentFootprint?.total ?? 0;
-  const currentTotalScore = sdg.esg?.total ?? 0;
-
-  const currentLevel = Math.floor(totalCarbon / 100) + 1;
-  const currentXP = totalCarbon % 100;
+  const todayKey = new Date().toISOString().slice(0, 10);
+  const localToday =
+    dailyCarbonLog?.date === todayKey
+      ? dailyCarbonLog
+      : { total: 0, transportation: 0, food: 0, energy: 0, waste: 0, actionsCount: 0 };
 
   let user: any = null;
   try {
@@ -139,13 +138,25 @@ const HomeScreen = ({ navigation }: any) => {
     breakdown: { environmental: 0, social: 0, governance: 0 },
   };
   const sdgProgress = (sdg as any)?.progress ?? {};
-  const footprint = (carbon as any)?.footprint || {
-    total: 0,
-    transportation: 0,
-    food: 0,
-    energy: 0,
-    waste: 0,
+  const remoteFootprint =
+    (carbon as any)?.footprint || (user ? carbon.currentFootprint : undefined);
+  const footprint = {
+    total: Number(((remoteFootprint?.total ?? 0) + localToday.total).toFixed(2)),
+    transportation: Number(
+      (
+        (remoteFootprint?.transportation ?? remoteFootprint?.transport ?? 0) +
+        localToday.transportation
+      ).toFixed(2),
+    ),
+    food: Number(((remoteFootprint?.food ?? 0) + localToday.food).toFixed(2)),
+    energy: Number(((remoteFootprint?.energy ?? 0) + localToday.energy).toFixed(2)),
+    waste: Number(((remoteFootprint?.waste ?? 0) + localToday.waste).toFixed(2)),
   };
+  const totalCarbon = footprint.total;
+  const currentTotalScore = sdg.esg?.total ?? 0;
+
+  const currentLevel = Math.floor(totalCarbon / 100) + 1;
+  const currentXP = totalCarbon % 100;
   const error = (carbon as any)?.error || null;
 
   const handleAddActivity = (type: string, amount: number) => {
@@ -153,21 +164,19 @@ const HomeScreen = ({ navigation }: any) => {
       return;
     }
 
+    logCarbonActivity(type, amount);
+
     Alert.alert(
       'Activity Logged! 🌱',
-      'Want to multiply your impact? Watch a short ad to donate $0.50!',
+      `Recorded +${amount.toFixed(1)} kg CO₂ under ${type}. Want to multiply your impact? Watch a short ad to donate $0.50!`,
       [
         { text: 'Maybe Later', style: 'cancel' },
         {
           text: 'Watch & Donate',
           style: 'default',
           onPress: () => {
-            if (isLoaded) {
-              setAdRequested(true);
-              show();
-            } else {
-              showToast('Ad not ready yet — try again in a moment.', 'warning');
-            }
+            setAdRequested(true);
+            show();
           },
         },
       ],

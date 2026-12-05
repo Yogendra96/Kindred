@@ -138,6 +138,12 @@ android {
             signingConfig signingConfigs.release
             minifyEnabled enableProguardInReleaseBuilds
             proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"
+            // Skip Crashlytics mapping upload when using dummy google-services.json
+            def gsFileRelease = file("google-services.json")
+            def isDummyRelease = !gsFileRelease.exists() || gsFileRelease.text.contains("dummy-api-key")
+            firebaseCrashlytics {
+                mappingFileUploadEnabled = !isDummyRelease
+            }
         }
     }
 }

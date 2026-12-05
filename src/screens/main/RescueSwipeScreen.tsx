@@ -14,6 +14,7 @@ import {
   Linking,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import {
   ArrowLeft,
@@ -53,6 +54,7 @@ const BILL_CATEGORIES = [
 
 export const RescueSwipeScreen: React.FC = () => {
   const navigation = useNavigation<NavigationProp>();
+  const insets = useSafeAreaInsets();
   const { showToast } = useToast();
 
   const [bills, setBills] = useState<AnimalRescueBill[]>(RESCUE_BILLS_DATA);
@@ -270,7 +272,7 @@ export const RescueSwipeScreen: React.FC = () => {
     <View style={styles.safeArea}>
       <SpaceBackground>
         {/* Header */}
-        <View style={styles.header}>
+        <View style={[styles.header, { paddingTop: Math.max(insets.top + 8, 56) }]}>
           <TouchableOpacity
             style={styles.backButton}
             onPress={() => navigation.goBack()}

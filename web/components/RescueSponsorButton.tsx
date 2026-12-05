@@ -66,7 +66,7 @@ export function RescueSponsorButton({
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '6px' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '8px', maxWidth: '100%' }}>
       <button
         type="button"
         onClick={handleCheckout}
@@ -79,6 +79,7 @@ export function RescueSponsorButton({
           fontWeight: '800',
           fontSize: '12px',
           border: 'none',
+          whiteSpace: 'nowrap',
           cursor: loading ? 'wait' : 'pointer',
           opacity: loading ? 0.7 : 1,
         }}
@@ -86,9 +87,20 @@ export function RescueSponsorButton({
         {loading ? 'Connecting…' : label || `Sponsor $${amountUsd.toFixed(2).replace(/\.00$/, '')} →`}
       </button>
       {notice && (
-        <span style={{ fontSize: '11px', color: '#F2C94C', maxWidth: '240px', textAlign: 'right' }}>
+        <div
+          style={{
+            fontSize: '11px',
+            color: '#F2C94C',
+            background: 'rgba(242, 201, 76, 0.1)',
+            border: '1px solid rgba(242, 201, 76, 0.3)',
+            borderRadius: '8px',
+            padding: '8px 10px',
+            lineHeight: 1.4,
+            textAlign: 'left',
+          }}
+        >
           {notice}
-        </span>
+        </div>
       )}
     </div>
   );
