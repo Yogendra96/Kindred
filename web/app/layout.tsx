@@ -1,5 +1,6 @@
 import React from 'react';
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { SpaceBackdrop } from '../components/SpaceBackdrop';
 import {
   LeafEmblemIcon,
@@ -62,22 +63,22 @@ export default function RootLayout({
           {/* Spatial Glass Navigation Header */}
           <header className="navbar">
             <div className="nav-container">
-              <a href="/" className="logo">
+              <Link href="/" className="logo">
                 <span className="logo-emblem" aria-hidden="true">
                   <LeafEmblemIcon size={18} />
                 </span>
                 <span className="logo-text">Kindred</span>
                 <span className="logo-badge">SPATIAL</span>
-              </a>
+              </Link>
 
               <nav className="nav-links" aria-label="Main navigation">
                 {NAV_ITEMS.map(({ href, label, Icon, color }) => (
-                  <a key={href} href={href} className="nav-item">
+                  <Link key={href} href={href} className="nav-item">
                     <span className="nav-icon" style={{ color }}>
                       <Icon size={15} />
                     </span>
                     <span>{label}</span>
-                  </a>
+                  </Link>
                 ))}
               </nav>
 
@@ -87,12 +88,12 @@ export default function RootLayout({
             </div>
             <nav className="mobile-nav-strip" aria-label="Mobile navigation">
               {NAV_ITEMS.map(({ href, label, Icon, color }) => (
-                <a key={href} href={href} className="mobile-nav-pill">
+                <Link key={href} href={href} className="mobile-nav-pill">
                   <span style={{ color, display: 'inline-flex' }}>
                     <Icon size={14} />
                   </span>
                   <span>{label}</span>
-                </a>
+                </Link>
               ))}
             </nav>
           </header>
@@ -104,12 +105,12 @@ export default function RootLayout({
           <footer className="footer">
             <div className="footer-container">
               <div className="footer-col">
-                <a href="/" className="logo" style={{ marginBottom: '12px' }}>
+                <Link href="/" className="logo" style={{ marginBottom: '12px' }}>
                   <span className="logo-emblem" aria-hidden="true">
                     <LeafEmblemIcon size={17} />
                   </span>
                   <span className="logo-text">Kindred</span>
-                </a>
+                </Link>
                 <p className="footer-desc">
                   Building verified digital ecosystems for climate transparency, privacy-first community, and direct animal sanctuary rescue.
                 </p>

@@ -1,4 +1,5 @@
 import React from 'react';
+import Link from 'next/link';
 import {
   BriefcaseIcon,
   StorefrontIcon,
@@ -126,14 +127,14 @@ export default function HomePage() {
             </p>
 
             <div className="hero-actions">
-              <a href="/rescues" className="btn-primary">
+              <Link href="/rescues" className="btn-primary">
                 <PawIcon size={17} />
                 <span>Sponsor Sanctuary Bills</span>
-              </a>
-              <a href="/card" className="btn-secondary">
+              </Link>
+              <Link href="/card" className="btn-secondary">
                 <QrCardIcon size={17} />
                 <span>Create Ethical Bio Card</span>
-              </a>
+              </Link>
             </div>
 
             <div className="hero-trust-row">
@@ -224,14 +225,14 @@ export default function HomePage() {
 
               {/* Mini Quick Chips linking directly to live modules */}
               <div className="preview-chips">
-                <a href="/rescues" className="preview-chip preview-chip-rescue">
+                <Link href="/rescues" className="preview-chip preview-chip-rescue">
                   <PawIcon size={14} />
                   <span>Barnaby · $8.50 Formula</span>
-                </a>
-                <a href="/beacon" className="preview-chip preview-chip-beacon">
+                </Link>
+                <Link href="/beacon" className="preview-chip preview-chip-beacon">
                   <BroadcastIcon size={14} />
                   <span>Beacon Shield Active</span>
-                </a>
+                </Link>
               </div>
             </div>
           </div>
@@ -251,7 +252,7 @@ export default function HomePage() {
             {PILLARS.map(pillar => {
               const Icon = pillar.Icon;
               return (
-                <a key={pillar.href} href={pillar.href} className="glass-card pillar-card">
+                <Link key={pillar.href} href={pillar.href} className="glass-card pillar-card">
                   <div className="pillar-top">
                     <div
                       className="pillar-icon-wrap"
@@ -275,7 +276,7 @@ export default function HomePage() {
                     <span>{pillar.cta}</span>
                     <ArrowUpRightIcon size={16} />
                   </div>
-                </a>
+                </Link>
               );
             })}
           </div>

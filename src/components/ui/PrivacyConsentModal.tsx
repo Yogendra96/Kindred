@@ -6,10 +6,10 @@ import {
   StyleSheet,
   TouchableOpacity,
   ScrollView,
-  SafeAreaView,
   Linking,
   Platform,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { BlurView } from 'expo-blur';
 import { useAppStore } from '../../store/useAppStore';
 import { Shield, EyeSlash, MapPin, Database } from 'phosphor-react-native';
@@ -52,7 +52,7 @@ export const PrivacyConsentModal: React.FC = () => {
           <View style={[StyleSheet.absoluteFillObject, styles.androidBackdrop]} />
         )}
 
-        <SafeAreaView style={styles.safeArea}>
+        <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
           <View style={styles.modalContainer}>
             <ScrollView
               contentContainerStyle={styles.scrollContent}

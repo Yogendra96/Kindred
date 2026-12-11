@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { NavigationContainer, useNavigationContainerRef } from '@react-navigation/native';
-import { StatusBar, LogBox, View, StyleSheet } from 'react-native';
+import { StatusBar, View, StyleSheet } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { PostHogProvider } from 'posthog-react-native';
 import * as Sentry from '@sentry/react-native';
@@ -17,8 +17,7 @@ import i18n from './src/i18n';
 import { useAppStore } from './src/store/useAppStore';
 import { linking } from './src/navigation/linking';
 
-// Disable Metro yellow boxes
-LogBox.ignoreAllLogs();
+// Leave React Native warnings visible in development to catch regressions early
 
 const App = () => {
   const navigationRef = useNavigationContainerRef();
