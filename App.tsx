@@ -2,6 +2,9 @@ import React, { useEffect, useRef } from 'react';
 import { NavigationContainer, useNavigationContainerRef } from '@react-navigation/native';
 import { StatusBar, View, StyleSheet } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { KeyboardProvider } from 'react-native-keyboard-controller';
+import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import { PostHogProvider } from 'posthog-react-native';
 import * as Sentry from '@sentry/react-native';
 import AppNavigator from './src/navigation/AppNavigator';
@@ -61,34 +64,40 @@ const App = () => {
   };
 
   return (
-    <SafeAreaProvider>
-      <PostHogProvider
-        client={telemetryService.getPostHogClient()}
-        autocapture={{
-          captureTouches: true,
-          captureScreens: false,
-        }}
-      >
-        <ToastProvider>
-          <ThemeProvider>
-            <NavigationContainer
-              ref={navigationRef}
-              linking={linking}
-              onReady={handleNavigationReady}
-              onStateChange={handleNavigationStateChange}
-            >
-              <View style={styles.root}>
-                <StatusBar barStyle='light-content' backgroundColor='#007AFF' />
-                <AppNavigator />
-                {/* Offline banner sits on top of everything — only visible when offline/syncing */}
-                <OfflineBanner />
-                <PrivacyConsentModal />
-              </View>
-            </NavigationContainer>
-          </ThemeProvider>
-        </ToastProvider>
-      </PostHogProvider>
-    </SafeAreaProvider>
+    <GestureHandlerRootView style={styles.root}>
+      <KeyboardProvider>
+        <SafeAreaProvider>
+          <PostHogProvider
+            client={telemetryService.getPostHogClient()}
+            autocapture={{
+              captureTouches: true,
+              captureScreens: false,
+            }}
+          >
+            <ToastProvider>
+              <ThemeProvider>
+                <NavigationContainer
+                  ref={navigationRef}
+                  linking={linking}
+                  onReady={handleNavigationReady}
+                  onStateChange={handleNavigationStateChange}
+                >
+                  <BottomSheetModalProvider>
+                    <View style={styles.root}>
+                      <StatusBar barStyle='light-content' backgroundColor='#007AFF' />
+                      <AppNavigator />
+                      {/* Offline banner sits on top of everything — only visible when offline/syncing */}
+                      <OfflineBanner />
+                      <PrivacyConsentModal />
+                    </View>
+                  </BottomSheetModalProvider>
+                </NavigationContainer>
+              </ThemeProvider>
+            </ToastProvider>
+          </PostHogProvider>
+        </SafeAreaProvider>
+      </KeyboardProvider>
+    </GestureHandlerRootView>
   );
 };
 

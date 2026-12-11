@@ -1,13 +1,6 @@
 import React, { useState } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  TouchableOpacity,
-  FlatList,
-  RefreshControl,
-} from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, RefreshControl } from 'react-native';
+import { FlashList } from '@shopify/flash-list';
 import { MotiView } from 'moti';
 import { PlayCircle, Article, Question, CheckCircle } from 'phosphor-react-native';
 import { useToast } from '../../contexts/ToastContext';
@@ -274,7 +267,7 @@ const LearningCenterScreen = () => {
       </MotiView>
 
       {/* Content list */}
-      <FlatList
+      <FlashList
         data={filtered}
         keyExtractor={item => item.id}
         renderItem={({ item, index }) => (
@@ -285,6 +278,7 @@ const LearningCenterScreen = () => {
             onPress={() => handlePress(item.id, item.title)}
           />
         )}
+        ItemSeparatorComponent={() => <View style={styles.listSeparator} />}
         contentContainerStyle={styles.listContent}
         showsVerticalScrollIndicator={false}
         ListEmptyComponent={
@@ -365,7 +359,9 @@ const styles = StyleSheet.create({
   listContent: {
     padding: 16,
     paddingBottom: 40,
-    gap: 16,
+  },
+  listSeparator: {
+    height: 16,
   },
   card: {
     padding: 20,

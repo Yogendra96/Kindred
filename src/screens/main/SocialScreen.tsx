@@ -10,6 +10,7 @@ import {
   TextInput,
   RefreshControl,
 } from 'react-native';
+import { FlashList } from '@shopify/flash-list';
 import { useToast } from '../../contexts/ToastContext';
 import Svg, { LinearGradient as SvgLinearGradient, Defs, Stop, Rect } from 'react-native-svg';
 import { Medal, Users, Lightning, Plus, Play, Heart, ShareNetwork } from 'phosphor-react-native';
@@ -449,7 +450,7 @@ const ChallengesTab = () => {
         ))}
       </ScrollView>
 
-      <FlatList
+      <FlashList
         data={filtered}
         keyExtractor={item => item.id}
         renderItem={({ item }) => <ChallengeCard item={item} />}

@@ -1,0 +1,19 @@
+diff --git a/node_modules/react-native-keyboard-controller/react-native-keyboard-controller.podspec b/node_modules/react-native-keyboard-controller/react-native-keyboard-controller.podspec
+index 8e15a56..7d2d305 100644
+--- a/node_modules/react-native-keyboard-controller/react-native-keyboard-controller.podspec
++++ b/node_modules/react-native-keyboard-controller/react-native-keyboard-controller.podspec
+@@ -19,7 +19,13 @@ Pod::Spec.new do |s|
+ 
+   s.source_files = "ios/**/*.{h,m,mm,swift}"
+   s.exclude_files = "ios/KeyboardControllerNative/**/*"
+-  s.public_header_files = "ios/**/*.h"
++  # Keep Fabric C++ RCTViewComponentView headers out of the public Swift umbrella module.
++  s.public_header_files = [
++    "ios/events/**/*.h",
++    "ios/objc/**/*.h",
++    "ios/KeyboardController*.h",
++  ]
++  s.project_header_files = "ios/views/**/*.h"
+ 
+   # This guard prevent to install the dependencies when we run `pod install` in the old architecture.
+   if new_arch_enabled then

@@ -14,6 +14,8 @@ import {
 import { useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { BottomSheetTextInput } from '@gorhom/bottom-sheet';
+import { KindredBottomSheet } from '../../components/ui/KindredBottomSheet';
 import {
   ArrowLeft,
   QrCode,
@@ -892,15 +894,14 @@ export const EthicalCardScreen: React.FC = () => {
           </View>
         </Modal>
 
-        {/* Add Link Modal */}
-        <Modal
-          visible={isAddLinkModalVisible}
-          transparent
-          animationType='slide'
-          onRequestClose={() => setIsAddLinkModalVisible(false)}
-        >
-          <View style={styles.modalOverlay}>
-            <View style={styles.addLinkSheet}>
+        {/* Add Link Bottom Sheet */}
+        {isAddLinkModalVisible && (
+          <KindredBottomSheet
+            visible={isAddLinkModalVisible}
+            onClose={() => setIsAddLinkModalVisible(false)}
+            snapPoints={['58%', '82%']}
+          >
+            <View>
               <View style={styles.addLinkHeader}>
                 <Text style={styles.addLinkHeaderTitle}>Add Bio Link</Text>
                 <TouchableOpacity onPress={() => setIsAddLinkModalVisible(false)}>
@@ -910,7 +911,7 @@ export const EthicalCardScreen: React.FC = () => {
 
               <View style={styles.formGroup}>
                 <Text style={styles.inputLabel}>Link Title</Text>
-                <TextInput
+                <BottomSheetTextInput
                   testID='input-new-link-title'
                   style={styles.formInput}
                   placeholder='e.g. Mycelium Leather Prototype'
@@ -922,7 +923,7 @@ export const EthicalCardScreen: React.FC = () => {
 
               <View style={styles.formGroup}>
                 <Text style={styles.inputLabel}>URL</Text>
-                <TextInput
+                <BottomSheetTextInput
                   testID='input-new-link-url'
                   style={styles.formInput}
                   placeholder='https://...'
@@ -941,8 +942,8 @@ export const EthicalCardScreen: React.FC = () => {
                 <Text style={styles.saveProfileBtnText}>Add to Card</Text>
               </TouchableOpacity>
             </View>
-          </View>
-        </Modal>
+          </KindredBottomSheet>
+        )}
       </SpaceBackground>
     </View>
   );

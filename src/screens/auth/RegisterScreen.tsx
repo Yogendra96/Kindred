@@ -11,11 +11,11 @@ import {
   TouchableOpacity,
   StyleSheet,
   Image,
-  KeyboardAvoidingView,
   Platform,
   AccessibilityInfo,
   Linking,
 } from 'react-native';
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { useAppStore } from '../../store/useAppStore';
 
 const RegisterScreen = () => {

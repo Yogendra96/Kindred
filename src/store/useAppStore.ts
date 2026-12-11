@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { kindredMmkvStorage } from '../storage/mmkvStorage';
 
 export interface UserPreferences {
   theme: 'light' | 'dark' | 'system' | 'highContrast';
@@ -93,7 +93,7 @@ export const useAppStore = create<AppState>()(
     }),
     {
       name: 'kindred-app-storage',
-      storage: createJSONStorage(() => AsyncStorage),
+      storage: createJSONStorage(() => kindredMmkvStorage),
     },
   ),
 );

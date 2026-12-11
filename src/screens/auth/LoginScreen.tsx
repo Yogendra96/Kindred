@@ -13,11 +13,11 @@ import {
   TouchableOpacity,
   StyleSheet,
   Image,
-  KeyboardAvoidingView,
   Platform,
   AccessibilityInfo,
   Alert,
 } from 'react-native';
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 
 const LoginScreen = () => {
   const [email, setEmail] = useState('');

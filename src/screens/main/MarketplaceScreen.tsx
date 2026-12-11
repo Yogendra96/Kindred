@@ -6,11 +6,11 @@ import {
   ScrollView,
   TouchableOpacity,
   TextInput,
-  FlatList,
   Alert,
   RefreshControl,
   Linking,
 } from 'react-native';
+import { FlashList } from '@shopify/flash-list';
 import { useNavigation } from '@react-navigation/native';
 import { useCarbon } from '../../hooks/useFirebaseData';
 import { mockData } from '../../data/mockData';
@@ -302,7 +302,7 @@ const ThriftStoreTab = () => {
       </ScrollView>
 
       {/* Items list */}
-      <FlatList
+      <FlashList
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
