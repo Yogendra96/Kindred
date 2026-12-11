@@ -2,11 +2,12 @@
 
 <div align="center">
 
-![React Native](https://img.shields.io/badge/React_Native-0.82_New_Architecture-61DAFB?logo=react)
-![Next.js](https://img.shields.io/badge/Next.js-15_App_Router-000000?logo=next.js)
+![React Native](https://img.shields.io/badge/React_Native-0.81_New_Architecture-61DAFB?logo=react)
+![Expo](https://img.shields.io/badge/Expo_SDK-55-000020?logo=expo)
+![Next.js](https://img.shields.io/badge/Next.js-15_Tailwind_v4-000000?logo=next.js)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.7.3-3178C6?logo=typescript)
-![Tests](https://img.shields.io/badge/Tests-316_Passing-38EF7D)
-![Suites](https://img.shields.io/badge/Suites-25_Passing-38EF7D)
+![Tests](https://img.shields.io/badge/Tests-350_Passing-38EF7D)
+![Suites](https://img.shields.io/badge/Suites-32_Passing-38EF7D)
 ![License](https://img.shields.io/badge/License-Private-red)
 
 [Quick Start](#-quick-start) • [Super-App Ecosystem](#-super-app-ecosystem) •
@@ -158,27 +159,37 @@ Kindred operates as a synchronized **Dual-Stack Platform**:
                                     │
        ┌────────────────────────────┴────────────────────────────┐
        │                                                         │
-📱 Mobile Super-App (New Architecture)                  🌐 Web Portal (Next.js 15)
-• React Native 0.82 (Fabric + TurboModules)             • Server-Side Rendered (SSR)
-• Background micro-mobility telemetry                   • Google Jobs Schema.org JSON-LD
-• AI Vision Camera scanner                              • Google Shopping Product schemas
-• Real-time proximity radar & meetups                   • Public sanctuary donation pages
-• Biometric wallet & offline storage                    • Universal Deep Links (kindred://)
+📱 Mobile Super-App (New Architecture)                  🌐 Web Portal (Next.js 15 + Tailwind v4)
+• React Native 0.81 + Expo SDK 55 (Fabric + JSI)        • SSR & responsive Spatial UI (Phosphor SSR + Motion)
+• Synchronous MMKV storage & FlashList v2 feeds         • URL-synced nuqs search/filters (/jobs, /veggregator)
+• KeyboardController & @gorhom/bottom-sheet modals      • Google Jobs & Shopping Schema.org JSON-LD
+• Adaptive layouts (useResponsiveLayout)                • Dynamic next/og cards (/opengraph-image) & PWA manifest
+• AI Vision Camera & background telemetry               • Live Stripe rescue checkout & Universal Links (kindred://)
 ```
 
 ---
 
 ## 🌐 Companion Web Portal (`web/`)
 
-Located in the [`web/`](./web) directory, the companion web portal powers Kindred's public SEO
-footprint:
+Located in the [`web/`](./web) directory, the companion web portal shares Kindred's dark spatial
+design language (Tailwind CSS v4, Phosphor Duotone SSR icons, and `motion` spring animations with OS
+reduced-motion support) and powers public SEO discovery across **26 Next.js routes**:
 
-- **Google Jobs Auto-Indexing (`/jobs`):** Emits structured Schema.org `JobPosting` data.
-- **Google Shopping Storefronts (`/veggregator`):** Emits structured Schema.org `Product` data.
-- **Sanctuary Stays Directory (`/stays`):** Public directory of OpenStreetMap-verified stays.
-- **Direct Rescue Donations (`/rescues`):** Public web donation landing pages.
-- **Travel Phrase Cards (`/travel`):** Search engine indexed country guides.
-- **Smart App Banners:** Universal links routing mobile web visitors seamlessly into the native app.
+- **Core Discovery & SEO:** Landing portal (`/`), **Cruelty-Free Careers** (`/jobs` with
+  `JobPosting` JSON-LD and shareable `nuqs` `?q`/`?category` filters), and **Veggregator**
+  (`/veggregator` with `Product` JSON-LD and `nuqs` `?q`/`?brand` filters).
+- **Rescues, Stays & Travel:** Direct rescue sponsorships (`/rescues` + live `/api/checkout` Stripe
+  sessions), OpenStreetMap-verified stays (`/stays`), and global country dining flashcards
+  (`/travel`).
+- **Digital Bio Hub & Super-App Parity Routes:** Live SSR Ethical Cards (`/card` & `/u/[username]`),
+  Crossed Paths Beacon (`/beacon`), Sanctuary Assurance (`/assurance`), Carbon Twin (`/twin`),
+  Vision Scanner (`/scanner`), Ethical Launchpad (`/launchpad`), Vegan Meet (`/meet`), Wallet
+  (`/wallet`), and Auth/Legal pages (`/auth`, `/privacy`, `/terms`).
+- **PWA & Social OpenGraph Metadata:** Web App Manifest (`/manifest.webmanifest`), generated icon
+  (`/icon`), dynamic `1200x630` `next/og` social cards (`/opengraph-image`,
+  `/rescues/opengraph-image`, `/u/[username]/opengraph-image`), plus `robots.txt` and `sitemap.xml`.
+- **Responsive E2E & Telemetry:** Multi-viewport Playwright specs (`web/tests/responsive.spec.ts`)
+  and off-localhost `@vercel/analytics` + `@vercel/speed-insights`.
 
 To run the web portal:
 
@@ -186,31 +197,35 @@ To run the web portal:
 cd web
 npm install
 npm run dev
+# Optional multi-viewport Playwright E2E tests (requires Chromium):
+npx playwright install chromium && npm run test:e2e
 ```
 
 ---
 
 ## 🧪 Testing & Quality Gates
 
-The Kindred codebase is covered by **316 automated tests across 25 suites** running in CI/CD.
+The Kindred codebase is covered by **350 automated unit/integration tests across 32 Jest suites**
+alongside Next.js build/type checks and Playwright responsive E2E tests (`web/`).
 
 ```bash
-# Run full Jest test suite (316 tests across 25 suites)
+# Run full Jest test suite (350 tests across 32 suites)
 npm test
 
 # Run tests without coverage (fast mode)
 npx jest --no-coverage
 
-# Run TypeScript strict typecheck
+# Run TypeScript strict typecheck & ESLint
 npm run typecheck
+npm run lint
 
-# Run specific suite
+# Run specific suites (including MMKV storage & bottom-sheet screens)
+npx jest src/storage/__tests__/mmkvStorage.test.ts --no-coverage
+npx jest src/screens/main/__tests__/VeganJobsScreen.test.tsx --no-coverage
+npx jest src/screens/main/__tests__/EthicalCardScreen.test.tsx --no-coverage
 npx jest src/screens/main/__tests__/VeganStaysScreen.test.tsx --no-coverage
 npx jest src/screens/main/__tests__/EthicalLaunchpadScreen.test.tsx --no-coverage
 npx jest src/screens/main/__tests__/VeggregatorScreen.test.tsx --no-coverage
-npx jest src/screens/main/__tests__/VeganJobsScreen.test.tsx --no-coverage
-npx jest src/screens/main/__tests__/VeganTravelScreen.test.tsx --no-coverage
-npx jest src/screens/main/__tests__/VeganMeetScreen.test.tsx --no-coverage
 ```
 
 ---
@@ -233,15 +248,20 @@ npx jest src/screens/main/__tests__/VeganMeetScreen.test.tsx --no-coverage
 
 ### Prerequisites
 
-- Node.js 18+ & npm
-- Xcode (iOS simulator / device, iOS 17+)
-- Android Studio (Android emulator / device, API 24+)
+- Node.js 18+ (tested with Node 22) & npm (`--legacy-peer-deps` supported for root installs)
+- Xcode (iOS simulator / device, iOS 15.1+ deployment target; `use_frameworks! :linkage => :static`)
+- Android Studio / Android SDK (minSdk 24, compileSdk/targetSdk 36, NDK 27.1)
 - CocoaPods (`pod --version`)
 
 ### Running iOS
 
+> Required native patches in `patches/` (`expo@55.0.14` and
+> `react-native-keyboard-controller@1.20.7`) are applied automatically by `patch-package`. Run
+> `npx patch-package --error-on-fail` after dependency changes before running `pod install`.
+
 ```bash
-npm install
+npm install --legacy-peer-deps
+npx patch-package --error-on-fail
 cd ios && pod install && cd ..
 npm run ios
 ```
@@ -249,7 +269,8 @@ npm run ios
 ### Running Android
 
 ```bash
-npm install
+npm install --legacy-peer-deps
+npx patch-package --error-on-fail
 npm run android
 ```
 
