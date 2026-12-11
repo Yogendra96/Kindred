@@ -121,6 +121,8 @@ export default function RootLayout({
                   <li><a href="/veggregator">Veggregator Shop</a></li>
                   <li><a href="/stays">Vegan Stays &amp; Sanctuaries</a></li>
                   <li><a href="/travel">Vegan World Travel</a></li>
+                  <li><a href="/meet">Vegan Dating &amp; Meetups</a></li>
+                  <li><a href="/launchpad">Ethical Launchpad</a></li>
                 </ul>
               </div>
               <div className="footer-col">
@@ -128,8 +130,12 @@ export default function RootLayout({
                 <ul>
                   <li><a href="/rescues">Sponsor Sanctuary Meals</a></li>
                   <li><a href="/assurance">Sanctuary Assurance Pool</a></li>
+                  <li><a href="/twin">Spatial Carbon Twin</a></li>
+                  <li><a href="/scanner">Reality Lens Scanner</a></li>
+                  <li><a href="/wallet">Impact Wallet</a></li>
                   <li><a href="/card">Ethical Bio Card</a></li>
                   <li><a href="/beacon">Kindred Beacon Radar</a></li>
+                  <li><a href="/auth">Account &amp; Sync</a></li>
                   <li><a href="/privacy">Privacy Policy (DPDP &amp; GDPR)</a></li>
                   <li><a href="/terms">Terms of Service</a></li>
                 </ul>
