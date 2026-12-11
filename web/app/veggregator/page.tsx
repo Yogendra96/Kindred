@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
-import React from 'react';
+import React, { Suspense } from 'react';
+import { VeggregatorExplorer } from '../../components/VeggregatorExplorer';
 
 export const metadata: Metadata = {
   title: 'Veggregator Marketplace — 100% Plant-Based Food, Snacks & Living',
@@ -111,51 +112,9 @@ export default function VeggregatorPage() {
         </p>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(360px, 100%), 1fr))', gap: '20px' }}>
-        {PRODUCTS.map(p => (
-          <div
-            key={p.id}
-            style={{
-              background: 'rgba(255,255,255,0.04)',
-              border: '1px solid rgba(255,255,255,0.08)',
-              borderRadius: '16px',
-              padding: '20px',
-              display: 'flex',
-              flexDirection: 'column',
-            }}
-          >
-            <div style={{ fontSize: '40px', marginBottom: '12px' }}>{p.emoji}</div>
-            <span style={{ color: '#38EF7D', fontSize: '11px', fontWeight: '800', textTransform: 'uppercase' }}>
-              {p.brand}
-            </span>
-            <h2 style={{ fontSize: '17px', fontWeight: '800', margin: '4px 0 8px', color: '#fff' }}>
-              {p.name}
-            </h2>
-            <p style={{ color: 'rgba(255,255,255,0.65)', fontSize: '13px', lineHeight: '1.4', marginBottom: '12px', flex: '1' }}>
-              {p.tagline}
-            </p>
-            <div style={{ background: 'rgba(255,107,107,0.1)', color: '#FF8787', padding: '6px 10px', borderRadius: '8px', fontSize: '11px', fontWeight: '600', marginBottom: '14px' }}>
-              🐾 {p.impact}
-            </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span style={{ fontSize: '20px', fontWeight: '900', color: '#fff' }}>${p.price.toFixed(2)}</span>
-              <a
-                href={`kindred://veggregator`}
-                style={{
-                  background: '#38EF7D',
-                  color: '#0A0F1D',
-                  padding: '8px 16px',
-                  borderRadius: '10px',
-                  fontWeight: '800',
-                  fontSize: '12px',
-                }}
-              >
-                Order in App →
-              </a>
-            </div>
-          </div>
-        ))}
-      </div>
+      <Suspense fallback={<div style={{ color: 'rgba(255,255,255,0.6)', textAlign: 'center', padding: '24px' }}>Loading marketplace...</div>}>
+        <VeggregatorExplorer products={PRODUCTS} />
+      </Suspense>
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
+import { MotionReveal } from '../components/MotionPrimitives';
 import {
   BriefcaseIcon,
   StorefrontIcon,
@@ -109,7 +110,8 @@ export default function HomePage() {
 
       <div className="home-wrap">
         {/* Split Spatial Hero matching Mobile HomeScreen */}
-        <section className="hero-split">
+        <MotionReveal>
+          <section className="hero-split">
           <div className="hero-copy">
             <div className="hero-status-pill">
               <span className="pulse-dot" />
@@ -236,10 +238,12 @@ export default function HomePage() {
               </div>
             </div>
           </div>
-        </section>
+          </section>
+        </MotionReveal>
 
         {/* Spatial Bento Pillars */}
-        <section className="section-block">
+        <MotionReveal delay={0.08}>
+          <section className="section-block">
           <div className="section-head">
             <span className="section-eyebrow">ECOSYSTEM MODULES</span>
             <h2 className="section-title">Designed with the mobile spatial core</h2>
@@ -279,8 +283,9 @@ export default function HomePage() {
                 </Link>
               );
             })}
-          </div>
-        </section>
+            </div>
+          </section>
+        </MotionReveal>
 
         {/* Mobile App Sync CTA Banner */}
         <section id="mobile-app" className="glass-card cta-banner">

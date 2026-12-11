@@ -33,6 +33,7 @@ module.exports = {
     '<rootDir>/vendor/',
     '<rootDir>/e2e/',
     '<rootDir>/functions/',
+    '<rootDir>/web/',
   ],
 
   // Transform ignore patterns

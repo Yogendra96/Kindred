@@ -1,13 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  Pressable,
-  Dimensions,
-  RefreshControl,
-} from 'react-native';
+import { View, Text, StyleSheet, ScrollView, Pressable, RefreshControl } from 'react-native';
+import { useResponsiveLayout } from '../../hooks/useResponsiveLayout';
 import auth from '@react-native-firebase/auth';
 import functions from '@react-native-firebase/functions';
 import { useCarbon, useSDG } from '../../hooks/useFirebaseData';
@@ -107,9 +100,8 @@ const SDG_BADGES = [
   },
 ];
 
-const { width: screenWidth } = Dimensions.get('window');
-
 const HomeScreen = ({ navigation }: any) => {
+  const { width: screenWidth } = useResponsiveLayout();
   const carbon = useCarbon();
   const sdg = useSDG();
 

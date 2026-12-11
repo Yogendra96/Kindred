@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import './globals.css';
 import { SpaceBackdrop } from '../components/SpaceBackdrop';
+import { WebProviders } from '../components/WebProviders';
 import {
   LeafEmblemIcon,
   BriefcaseIcon,
@@ -16,6 +17,7 @@ import {
 } from '../components/KindredIcons';
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://kindred.earth'),
   title: 'Kindred — Vegan Discovery, Carbon Tracking & Cruelty-Free Ecosystem',
   description:
     'Discover cruelty-free careers, plant-based products, vegan travel destinations, ethical stays, and transparent animal rescue sponsorship with Kindred.',
@@ -99,7 +101,9 @@ export default function RootLayout({
           </header>
 
           {/* Main Content */}
-          <main className="main-content">{children}</main>
+          <main className="main-content">
+            <WebProviders>{children}</WebProviders>
+          </main>
 
           {/* Spatial Obsidian Footer */}
           <footer className="footer">
@@ -118,27 +122,27 @@ export default function RootLayout({
               <div className="footer-col">
                 <h4>Discovery</h4>
                 <ul>
-                  <li><a href="/jobs">Cruelty-Free Jobs</a></li>
-                  <li><a href="/veggregator">Veggregator Shop</a></li>
-                  <li><a href="/stays">Vegan Stays &amp; Sanctuaries</a></li>
-                  <li><a href="/travel">Vegan World Travel</a></li>
-                  <li><a href="/meet">Vegan Dating &amp; Meetups</a></li>
-                  <li><a href="/launchpad">Ethical Launchpad</a></li>
+                  <li><Link href="/jobs">Cruelty-Free Jobs</Link></li>
+                  <li><Link href="/veggregator">Veggregator Shop</Link></li>
+                  <li><Link href="/stays">Vegan Stays &amp; Sanctuaries</Link></li>
+                  <li><Link href="/travel">Vegan World Travel</Link></li>
+                  <li><Link href="/meet">Vegan Dating &amp; Meetups</Link></li>
+                  <li><Link href="/launchpad">Ethical Launchpad</Link></li>
                 </ul>
               </div>
               <div className="footer-col">
                 <h4>Impact &amp; Trust</h4>
                 <ul>
-                  <li><a href="/rescues">Sponsor Sanctuary Meals</a></li>
-                  <li><a href="/assurance">Sanctuary Assurance Pool</a></li>
-                  <li><a href="/twin">Spatial Carbon Twin</a></li>
-                  <li><a href="/scanner">Reality Lens Scanner</a></li>
-                  <li><a href="/wallet">Impact Wallet</a></li>
-                  <li><a href="/card">Ethical Bio Card</a></li>
-                  <li><a href="/beacon">Kindred Beacon Radar</a></li>
-                  <li><a href="/auth">Account &amp; Sync</a></li>
-                  <li><a href="/privacy">Privacy Policy (DPDP &amp; GDPR)</a></li>
-                  <li><a href="/terms">Terms of Service</a></li>
+                  <li><Link href="/rescues">Sponsor Sanctuary Meals</Link></li>
+                  <li><Link href="/assurance">Sanctuary Assurance Pool</Link></li>
+                  <li><Link href="/twin">Spatial Carbon Twin</Link></li>
+                  <li><Link href="/scanner">Reality Lens Scanner</Link></li>
+                  <li><Link href="/wallet">Impact Wallet</Link></li>
+                  <li><Link href="/card">Ethical Bio Card</Link></li>
+                  <li><Link href="/beacon">Kindred Beacon Radar</Link></li>
+                  <li><Link href="/auth">Account &amp; Sync</Link></li>
+                  <li><Link href="/privacy">Privacy Policy (DPDP &amp; GDPR)</Link></li>
+                  <li><Link href="/terms">Terms of Service</Link></li>
                 </ul>
               </div>
               <div className="footer-col">

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
-import React from 'react';
+import React, { Suspense } from 'react';
+import { JobsExplorer } from '../../components/JobsExplorer';
 
 export const metadata: Metadata = {
   title: 'Cruelty-Free Careers & Plant-Based Job Board — Kindred',
@@ -120,65 +121,9 @@ export default function JobsPage() {
         </p>
       </div>
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-        {JOBS_DATA.map(job => (
-          <div
-            key={job.id}
-            style={{
-              background: 'rgba(255,255,255,0.04)',
-              border: '1px solid rgba(255,255,255,0.08)',
-              borderRadius: '16px',
-              padding: '24px',
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              flexWrap: 'wrap',
-              gap: '16px',
-            }}
-          >
-            <div style={{ flex: '1', minWidth: '280px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
-                <span style={{ color: '#38EF7D', fontSize: '12px', fontWeight: '700', textTransform: 'uppercase' }}>
-                  {job.company}
-                </span>
-                <span style={{ color: 'rgba(255,255,255,0.4)', fontSize: '12px' }}>•</span>
-                <span style={{ color: 'rgba(255,255,255,0.6)', fontSize: '12px' }}>{job.location}</span>
-              </div>
-              <h2 style={{ fontSize: '20px', fontWeight: '800', marginBottom: '8px', color: '#fff' }}>
-                {job.title}
-              </h2>
-              <p style={{ color: 'rgba(255,255,255,0.7)', fontSize: '14px', marginBottom: '12px', maxWidth: '640px' }}>
-                {job.description}
-              </p>
-              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-                <span style={{ background: 'rgba(255,255,255,0.08)', padding: '4px 10px', borderRadius: '6px', fontSize: '12px', fontWeight: '600' }}>
-                  💰 {job.salary}
-                </span>
-                <span style={{ background: 'rgba(255,255,255,0.08)', padding: '4px 10px', borderRadius: '6px', fontSize: '12px', fontWeight: '600' }}>
-                  📍 {job.type}
-                </span>
-              </div>
-            </div>
-
-            <div>
-              <a
-                href={`kindred://jobs`}
-                style={{
-                  background: '#38EF7D',
-                  color: '#0A0F1D',
-                  padding: '12px 24px',
-                  borderRadius: '12px',
-                  fontWeight: '800',
-                  fontSize: '14px',
-                  display: 'inline-block',
-                }}
-              >
-                1-Click Apply →
-              </a>
-            </div>
-          </div>
-        ))}
-      </div>
+      <Suspense fallback={<div style={{ color: 'rgba(255,255,255,0.6)', textAlign: 'center', padding: '24px' }}>Loading roles...</div>}>
+        <JobsExplorer jobs={JOBS_DATA} />
+      </Suspense>
     </div>
   );
 }
