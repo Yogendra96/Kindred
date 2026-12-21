@@ -47,6 +47,8 @@ export default function VeganMeetScreen({ navigation }: Props) {
   const [selectedTag, setSelectedTag] = useState<string>('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [isGhostMode, setIsGhostMode] = useState(false);
+  const [destinationCity, setDestinationCity] = useState('');
+  const [womenNbOnly, setWomenNbOnly] = useState(false);
 
   // Profiles state (allows blocking / passing)
   const [profiles, setProfiles] = useState<VeganProfile[]>(VEGAN_PROFILES);
@@ -257,6 +259,47 @@ export default function VeganMeetScreen({ navigation }: Props) {
 
       {/* Main Content Area */}
       <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+        {/* Travel Buddy / Destination Mode */}
+        <View style={styles.radarBar}>
+          <View style={styles.travelBuddyWrap}>
+            <Text style={styles.travelBuddyTitle}>✈️ Travel Buddy · Destination Mode</Text>
+            <TextInput
+              style={styles.travelBuddyInput}
+              value={destinationCity}
+              onChangeText={setDestinationCity}
+              placeholder='Visiting a city? (e.g. Shanghai, Tokyo)'
+              placeholderTextColor='#8E8E93'
+              accessibilityLabel='Destination city for Travel Buddy'
+            />
+            <View style={styles.travelBuddyActions}>
+              <TouchableOpacity
+                style={[styles.ghostToggle, womenNbOnly && styles.travelSafeActive]}
+                accessibilityRole='switch'
+                accessibilityState={{ checked: womenNbOnly }}
+                onPress={() => setWomenNbOnly(prev => !prev)}
+              >
+                <Text style={styles.ghostText}>
+                  {womenNbOnly ? 'Women/NB Only: ON' : 'Women/NB Filter'}
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.ghostToggle}
+                accessibilityRole='button'
+                accessibilityLabel='Share safe meetup plan'
+                onPress={() => {
+                  Share.share({
+                    message: `Kindred Safe Meetup Check-in: meeting a verified vegan host in ${
+                      destinationCity.trim() || 'my city'
+                    } at a public restaurant.`,
+                  }).catch(() => {});
+                }}
+              >
+                <Text style={styles.ghostText}>Share Plan</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+
         {/* Radar & Privacy Status Bar */}
         <View style={styles.radarBar}>
           <View style={styles.radarLeft}>
@@ -749,6 +792,18 @@ const styles = StyleSheet.create({
   radarText: { color: 'rgba(255,255,255,0.7)', fontSize: 11, fontWeight: '600' },
   ghostToggle: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   ghostText: { color: '#38EF7D', fontSize: 11, fontWeight: '700' },
+  travelBuddyWrap: { flex: 1, gap: 8 },
+  travelBuddyTitle: { color: '#38EF7D', fontSize: 12.5, fontWeight: '800' },
+  travelBuddyInput: {
+    backgroundColor: 'rgba(255,255,255,0.06)',
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    color: '#fff',
+    fontSize: 13,
+  },
+  travelBuddyActions: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
+  travelSafeActive: { borderColor: '#38EF7D', backgroundColor: 'rgba(56,239,125,0.18)' },
 
   tagsScroll: { marginBottom: 16 },
   tagsContent: { gap: 8 },

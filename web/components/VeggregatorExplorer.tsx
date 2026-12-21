@@ -4,6 +4,7 @@ import React, { useMemo, useState } from 'react';
 import { useQueryState } from 'nuqs';
 import { useSavedItems } from '../lib/useSavedItems';
 import { BookmarkButton } from './BookmarkButton';
+import { StockPinsPanel } from './StockPinsPanel';
 
 export interface ProductItem {
   id: string;
@@ -42,6 +43,8 @@ export function VeggregatorExplorer({ products }: { products: ProductItem[] }) {
 
   return (
     <div>
+      <StockPinsPanel />
+
       <div
         className="glass-card"
         style={{

@@ -63,6 +63,24 @@ export const VeggregatorScreen: React.FC = () => {
   const [selectedBrand, setSelectedBrand] = useState<VeggregatorBrand | null>(null);
 
   // Dynamic user-submitted products & brands state
+  const [stockPins, setStockPins] = useState([
+    {
+      id: 'sp1',
+      product: 'Oatly Barista (1L)',
+      store: 'Whole Foods · Market St',
+      timeAgo: '2h ago',
+      confirmations: 7,
+      outOfStock: false,
+    },
+    {
+      id: 'sp2',
+      product: 'Tempeh Artisan Block',
+      store: 'Nature’s Basket · Indiranagar',
+      timeAgo: '1h ago',
+      confirmations: 9,
+      outOfStock: false,
+    },
+  ]);
   const [products, setProducts] = useState<VeggregatorProduct[]>(VEGGREGATOR_PRODUCTS);
   const [brands, setBrands] = useState<VeggregatorBrand[]>(VEGGREGATOR_BRANDS);
 
@@ -310,6 +328,43 @@ export const VeggregatorScreen: React.FC = () => {
       {/* Main Body */}
       {activeTab === 'shop' && (
         <ScrollView style={styles.contentScroll} contentContainerStyle={styles.contentContainer}>
+          {/* Crowdsourced Grocery Stock Pins */}
+          <GlassCard style={styles.stockPinCard}>
+            <Text style={styles.stockPinHeading}>📍 Spotted in Local Stores</Text>
+            {stockPins.map(pin => (
+              <View key={pin.id} style={styles.stockPinRow}>
+                <View style={styles.stockPinInfo}>
+                  <Text style={styles.stockPinProduct}>{pin.product}</Text>
+                  <Text style={styles.stockPinMeta}>
+                    {pin.store} · {pin.outOfStock ? 'Out of stock' : pin.timeAgo}
+                  </Text>
+                </View>
+                <TouchableOpacity
+                  style={styles.stockConfirmBtn}
+                  accessibilityRole='button'
+                  accessibilityLabel={`Confirm ${pin.product} is still in stock`}
+                  onPress={() => {
+                    setStockPins(prev =>
+                      prev.map(p =>
+                        p.id === pin.id
+                          ? {
+                              ...p,
+                              confirmations: p.confirmations + 1,
+                              outOfStock: false,
+                              timeAgo: 'just now',
+                            }
+                          : p,
+                      ),
+                    );
+                    showToast(`Confirmed ${pin.product} in stock!`, 'success');
+                  }}
+                >
+                  <Text style={styles.stockConfirmText}>👍 {pin.confirmations}</Text>
+                </TouchableOpacity>
+              </View>
+            ))}
+          </GlassCard>
+
           {/* Search Bar */}
           <GlassCard style={styles.searchCard}>
             <MagnifyingGlass size={18} color='rgba(255,255,255,0.5)' />
@@ -1701,6 +1756,47 @@ const styles = StyleSheet.create({
   checkoutBtnText: {
     color: '#000',
     fontSize: 14,
+    fontWeight: '800',
+  },
+  stockPinCard: {
+    padding: 14,
+    marginBottom: 14,
+    gap: 10,
+  },
+  stockPinHeading: {
+    color: '#38EF7D',
+    fontSize: 13,
+    fontWeight: '800',
+  },
+  stockPinRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 10,
+  },
+  stockPinInfo: {
+    flex: 1,
+  },
+  stockPinProduct: {
+    color: '#fff',
+    fontSize: 13.5,
+    fontWeight: '700',
+  },
+  stockPinMeta: {
+    color: 'rgba(255,255,255,0.58)',
+    fontSize: 11.5,
+  },
+  stockConfirmBtn: {
+    backgroundColor: 'rgba(56,239,125,0.14)',
+    borderWidth: 1,
+    borderColor: 'rgba(56,239,125,0.35)',
+    borderRadius: 999,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+  },
+  stockConfirmText: {
+    color: '#38EF7D',
+    fontSize: 12,
     fontWeight: '800',
   },
 });

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import React from 'react';
+import { TravelBuddyPanel } from '../../components/TravelBuddyPanel';
 
 export const metadata: Metadata = {
   title: 'Vegan Dating & Meetups — Kindred',
@@ -63,6 +64,8 @@ export default function VeganMeetPage() {
           Meet mission-aligned friends, sanctuary volunteers, and plant-based partners through verified local events.
         </p>
       </div>
+
+      <TravelBuddyPanel />
 
       <div
         style={{

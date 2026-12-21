@@ -59,6 +59,7 @@ const EXPLORE_GROUPS: { title: string; items: NavLinkItem[] }[] = [
     items: [
       { href: '/twin', label: 'Carbon Twin', color: '#38EF7D', Icon: Cpu },
       { href: '/scanner', label: 'Vision Scanner', color: '#00B4DB', Icon: Camera },
+      { href: '/kitchen', label: 'Kitchen Lab', color: '#38EF7D', Icon: Storefront },
       { href: '/launchpad', label: 'Ethical Launchpad', color: '#A78BFA', Icon: Sparkle },
       { href: '/meet', label: 'Vegan Meet', color: '#FF6B8B', Icon: Heart },
       { href: '/wallet', label: 'Impact Wallet', color: '#F2C94C', Icon: Wallet },
@@ -78,6 +79,7 @@ const DEEP_LINK_MAP: Record<string, string> = {
   '/assurance': 'kindred://assurance',
   '/twin': 'kindred://carbontwin',
   '/scanner': 'kindred://scan',
+  '/kitchen': 'kindred://home',
   '/launchpad': 'kindred://launchpad',
   '/meet': 'kindred://meet',
   '/wallet': 'kindred://wallet',

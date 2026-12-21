@@ -23,6 +23,7 @@ import AnalyticsDashboardScreen from '../screens/main/AnalyticsDashboardScreen';
 import LearningCenterScreen from '../screens/main/LearningCenterScreen';
 import SmartDevicesScreen from '../screens/main/SmartDevicesScreen';
 import GarageTripsScreen from '../screens/main/GarageTripsScreen';
+import VeganKitchenScreen from '../screens/main/VeganKitchenScreen';
 import DataConnectionsScreen from '../screens/main/DataConnectionsScreen';
 import OffsetScreen from '../screens/main/OffsetScreen';
 import ChargingAdScreen from '../screens/main/ChargingAdScreen';
@@ -111,6 +112,7 @@ const AppNavigator = () => {
         <Stack.Screen name='LearningCenter' component={LearningCenterScreen} />
         <Stack.Screen name='SmartDevices' component={SmartDevicesScreen} />
         <Stack.Screen name='GarageTrips' component={GarageTripsScreen} />
+        <Stack.Screen name='VeganKitchen' component={VeganKitchenScreen} />
         <Stack.Screen name='DataConnections' component={DataConnectionsScreen} />
         <Stack.Screen name='Offset' component={OffsetScreen} />
         <Stack.Screen
