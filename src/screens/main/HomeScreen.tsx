@@ -763,6 +763,7 @@ const HomeScreen = ({ navigation }: any) => {
                 route: 'VeganCalculator',
               },
               { icon: Tree, label: 'Carbon Offsetting', route: 'Offset' },
+              { icon: Car, label: 'Garage & Trips (Offline)', route: 'GarageTrips' },
             ].map((feat, index) => (
               <Pressable
                 key={feat.label}

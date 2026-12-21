@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import React from 'react';
 import { CarbonTwinCalculator } from '../../components/CarbonTwinCalculator';
+import { VehicleFuelCalculator } from '../../components/VehicleFuelCalculator';
 
 export const metadata: Metadata = {
   title: 'Spatial Carbon Twin — Kindred',
@@ -66,6 +67,7 @@ export default function CarbonTwinPage() {
       </div>
 
       <CarbonTwinCalculator />
+      <VehicleFuelCalculator />
 
       {/* Scenario Cards */}
       <div
