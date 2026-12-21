@@ -14,7 +14,7 @@ const SWAP_RULES = [
   { match: /\b(cheese|parmesan|cheddar|mozzarella)\b/i, ingredient: 'Cheese', replacement: 'Nutritional yeast + cashew cream or vegan melt', ratio: '2–3 tbsp nooch per cup', note: 'Pinch of tapioca starch gives stretchy melt.' },
   { match: /\b(honey)\b/i, ingredient: 'Honey', replacement: 'Maple, agave, or date syrup', ratio: '1 : 1 by volume', note: 'Reduce liquid slightly with thin agave.' },
   { match: /\b(yogurt|curd|greek yogurt)\b/i, ingredient: 'Yogurt / Curd', replacement: 'Unsweetened soy or coconut yogurt', ratio: '1 : 1 by volume', note: 'Splash of lemon juice for extra tang.' },
-  { match: /\b(chicken|beef|pork|mince|meat)\b/i, ingredient: 'Meat', replacement: 'Pressed tofu, tempeh, or TVP chunks', ratio: '1 : 1 by weight', note: 'Freeze & thaw tofu once for firmer bite.' },
+  { match: /\b(chicken(?!\s+broth)|beef(?!\s+broth)|pork|mince|meat)\b/i, ingredient: 'Meat', replacement: 'Pressed tofu, tempeh, or TVP chunks', ratio: '1 : 1 by weight', note: 'Freeze & thaw tofu once for firmer bite.' },
 ];
 
 const CONSTRAINTS: Array<{ id: Constraint; label: string }> = [

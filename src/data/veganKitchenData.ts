@@ -69,7 +69,7 @@ const VEGANIZE_RULES: Array<{
     note: 'Add ½ tsp lemon juice for extra tang in marinades or raita.',
   },
   {
-    match: /\b(chicken|beef|pork|mince|ground beef|meat)\b/i,
+    match: /\b(chicken(?!\s+broth)|beef(?!\s+broth)|pork|mince|ground beef(?!\s+broth)|meat)\b/i,
     ingredient: 'Meat',
     replacement: 'Pressed extra-firm tofu, tempeh, or textured soy chunks (TVP)',
     ratio: '1 : 1 by cooked weight',

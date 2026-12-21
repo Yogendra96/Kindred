@@ -78,7 +78,7 @@ export function IngredientDecoder() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '14px' }}>
         <div>
           <h2 style={{ fontSize: '20px', fontWeight: 800, display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
-            <MagnifyingGlass size={20} weight="duotone" color="#00B4DB" />
+            <MagnifyingGlass size={20} weight="duotone" color="#00B4DB" style={{ flexShrink: 0 }} />
             <span>Hidden-Ingredient &amp; E-Number Decoder</span>
           </h2>
           <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.62)', marginTop: '3px' }}>
