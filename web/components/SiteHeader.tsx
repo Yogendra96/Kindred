@@ -27,6 +27,7 @@ import {
   Check,
   DeviceMobile,
 } from '@phosphor-icons/react';
+import { CommandPalette } from './CommandPalette';
 
 interface NavLinkItem {
   href: string;
@@ -245,6 +246,7 @@ export function SiteHeader() {
           </nav>
 
           <div className="header-actions">
+            <CommandPalette />
             <button type="button" className="btn-get-app" onClick={handleOpenApp}>
               Open App
             </button>

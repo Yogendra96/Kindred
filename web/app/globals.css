@@ -625,3 +625,306 @@
 .ui-input::placeholder {
   color: rgba(255, 255, 255, 0.45);
 }
+
+/* Loading Skeleton Shimmer */
+@keyframes shimmerSlide {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+.skeleton-block {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.05) 25%,
+    rgba(255, 255, 255, 0.12) 50%,
+    rgba(255, 255, 255, 0.05) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmerSlide 1.6s ease-in-out infinite;
+}
+
+/* Command Palette (Cmd+K / Ctrl+K) */
+.cmd-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 10px 6px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease,
+    color 0.15s ease;
+}
+.cmd-trigger:hover {
+  border-color: rgba(56, 239, 125, 0.45);
+  background: rgba(56, 239, 125, 0.08);
+  color: #ffffff;
+}
+.cmd-kbd {
+  font-family: inherit;
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+@media (max-width: 640px) {
+  .nav-container {
+    padding: 10px 14px;
+    gap: 8px;
+  }
+  .logo {
+    gap: 7px;
+    font-size: 17px;
+  }
+  .logo-emblem {
+    width: 28px;
+    height: 28px;
+  }
+  .logo-badge {
+    display: none;
+  }
+  .header-actions {
+    gap: 6px;
+  }
+  .btn-get-app {
+    padding: 7px 12px;
+    font-size: 12px;
+  }
+  .cmd-trigger-label,
+  .cmd-kbd {
+    display: none;
+  }
+  .cmd-trigger {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    justify-content: center;
+  }
+}
+.cmd-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 220;
+  background: rgba(4, 8, 12, 0.74);
+  backdrop-filter: blur(10px);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 12vh 16px 24px;
+}
+.cmd-dialog {
+  width: 100%;
+  max-width: 600px;
+  border-radius: 20px;
+  background: rgba(13, 19, 27, 0.97);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.7);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  max-height: 72vh;
+}
+.cmd-input-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.cmd-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  color: #ffffff;
+  font-size: 15px;
+  outline: none;
+}
+.cmd-input::placeholder {
+  color: rgba(255, 255, 255, 0.42);
+}
+.cmd-close {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(255, 255, 255, 0.75);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.cmd-results {
+  overflow-y: auto;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.cmd-empty {
+  padding: 28px 16px;
+  text-align: center;
+  font-size: 13.5px;
+  color: rgba(255, 255, 255, 0.55);
+}
+.cmd-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: transparent;
+  border: 1px solid transparent;
+  color: #ffffff;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background 0.12s ease,
+    border-color 0.12s ease;
+}
+.cmd-item-active {
+  background: rgba(56, 239, 125, 0.1);
+  border-color: rgba(56, 239, 125, 0.28);
+}
+.cmd-item-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.cmd-item-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.cmd-item-title {
+  font-size: 13.5px;
+  font-weight: 700;
+}
+.cmd-item-sub {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.56);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cmd-item-group {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: rgba(255, 255, 255, 0.38);
+  flex-shrink: 0;
+}
+@media (max-width: 520px) {
+  .cmd-item-group {
+    display: none;
+  }
+}
+.cmd-footer {
+  display: flex;
+  gap: 16px;
+  padding: 9px 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.45);
+  background: rgba(8, 12, 16, 0.5);
+}
+
+/* Carbon Twin Range Sliders */
+.twin-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  outline: none;
+  cursor: pointer;
+}
+.twin-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid #080c10;
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+.twin-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+}
+.twin-slider-green::-webkit-slider-thumb {
+  background: #38ef7d;
+  box-shadow: 0 0 12px rgba(56, 239, 125, 0.45);
+}
+.twin-slider-blue::-webkit-slider-thumb {
+  background: #00b4db;
+  box-shadow: 0 0 12px rgba(0, 180, 219, 0.45);
+}
+.twin-slider-purple::-webkit-slider-thumb {
+  background: #a78bfa;
+  box-shadow: 0 0 12px rgba(167, 139, 250, 0.45);
+}
+.twin-slider-green::-moz-range-thumb {
+  background: #38ef7d;
+  border: 2px solid #080c10;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+}
+.twin-slider-blue::-moz-range-thumb {
+  background: #00b4db;
+  border: 2px solid #080c10;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+}
+.twin-slider-purple::-moz-range-thumb {
+  background: #a78bfa;
+  border: 2px solid #080c10;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+}
+
+/* Rescue Funding Progress Bar */
+.rescue-progress-track {
+  height: 7px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.rescue-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #11998e 0%, #38ef7d 100%);
+  transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-block,
+  .rescue-progress-fill {
+    animation: none;
+    transition: none;
+  }
+}

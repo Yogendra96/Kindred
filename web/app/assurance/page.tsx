@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import React from 'react';
+import { AssuranceExplorer, type AssuranceClaim } from '../../components/AssuranceExplorer';
 
 export const metadata: Metadata = {
   title: 'Sanctuary Assurance — Decentralized Animal Emergency Health Pool',
@@ -7,7 +8,7 @@ export const metadata: Metadata = {
     'A community-funded emergency medical pool for farm sanctuaries and rescues. 100% of reserves disburse directly to animal hospital ledgers with cryptographic SHA-256 settlement proof.',
 };
 
-const SAMPLE_CLAIMS = [
+const SAMPLE_CLAIMS: AssuranceClaim[] = [
   {
     animal: 'Barnaby (Calf)',
     emoji: '🐮',
@@ -154,64 +155,7 @@ export default function SanctuaryAssurancePublicPage() {
       <h2 style={{ fontSize: '22px', fontWeight: '800', marginBottom: '16px' }}>
         Live Audited Surgery Claims
       </h2>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-        {SAMPLE_CLAIMS.map((claim, idx) => (
-          <div
-            key={idx}
-            style={{
-              background: 'rgba(255, 255, 255, 0.04)',
-              border: '1px solid rgba(255, 255, 255, 0.08)',
-              borderRadius: '20px',
-              padding: '20px',
-            }}
-          >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <span style={{ fontSize: '30px' }}>{claim.emoji}</span>
-                <div>
-                  <h3 style={{ fontSize: '18px', fontWeight: '800', color: '#fff' }}>
-                    {claim.animal}
-                  </h3>
-                  <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.6)' }}>
-                    {claim.sanctuary}
-                  </p>
-                </div>
-              </div>
-              <div style={{ textAlign: 'right' }}>
-                <span style={{ fontSize: '20px', fontWeight: '900', color: '#38EF7D' }}>
-                  ${claim.amount} USDC
-                </span>
-                <div style={{ fontSize: '10px', color: '#38EF7D', fontWeight: '800' }}>
-                  ✓ {claim.status}
-                </div>
-              </div>
-            </div>
-
-            <p style={{ fontSize: '13px', color: '#FF6B8B', fontWeight: '700', marginBottom: '4px' }}>
-              🚨 Emergency Condition: {claim.condition}
-            </p>
-            <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.7)', marginBottom: '12px' }}>
-              🏥 Payee Hospital: {claim.hospital}
-            </p>
-
-            <div
-              style={{
-                background: 'rgba(255, 255, 255, 0.03)',
-                padding: '8px 12px',
-                borderRadius: '10px',
-                display: 'flex',
-                justifyContent: 'space-between',
-                fontSize: '11px',
-                fontFamily: 'monospace',
-                color: '#8E8E93',
-              }}
-            >
-              <span>Settlement Hash: {claim.txHash}</span>
-              <span>Block #{claim.block}</span>
-            </div>
-          </div>
-        ))}
-      </div>
+      <AssuranceExplorer claims={SAMPLE_CLAIMS} />
     </div>
   );
 }

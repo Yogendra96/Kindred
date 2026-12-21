@@ -1,9 +1,11 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Platform } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { CaretLeft } from 'phosphor-react-native';
 import { MotiView } from 'moti';
 import { animations } from '../../theme/theme';
+import HapticFeedbackService from '../../services/HapticFeedbackService';
 
 export interface SubScreenHeaderProps {
   title: string;
@@ -19,8 +21,10 @@ export const SubScreenHeader = ({
   rightElement,
 }: SubScreenHeaderProps) => {
   const navigation = useNavigation();
+  const insets = useSafeAreaInsets();
 
   const handleBack = () => {
+    HapticFeedbackService.triggerSelection();
     if (onBackPress) {
       onBackPress();
     } else {
@@ -30,17 +34,25 @@ export const SubScreenHeader = ({
 
   return (
     <MotiView
-      style={styles.header}
+      style={[styles.header, { paddingTop: Math.max(insets.top + 12, 20) }]}
       from={{ opacity: 0, translateY: -20 }}
       animate={{ opacity: 1, translateY: 0 }}
       transition={animations.spring.gentle}
     >
       <View style={styles.headerRow}>
         <View style={styles.leftContainer}>
-          <TouchableOpacity onPress={handleBack} style={styles.backButton}>
+          <TouchableOpacity
+            onPress={handleBack}
+            style={styles.backButton}
+            accessibilityRole='button'
+            accessibilityLabel='Go back'
+            hitSlop={10}
+          >
             <CaretLeft size={24} color='#FFFFFF' />
           </TouchableOpacity>
-          <Text style={styles.title}>{title}</Text>
+          <Text style={styles.title} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
+            {title}
+          </Text>
         </View>
         {rightElement && <View style={styles.rightContainer}>{rightElement}</View>}
       </View>
@@ -51,7 +63,6 @@ export const SubScreenHeader = ({
 
 const styles = StyleSheet.create({
   header: {
-    paddingTop: Platform.OS === 'ios' ? 60 : 48,
     paddingHorizontal: 20,
     paddingBottom: 16,
   },
@@ -61,9 +72,12 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   leftContainer: {
+    flex: 1,
+    flexShrink: 1,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
+    marginRight: 12,
   },
   backButton: {
     width: 40,
@@ -72,8 +86,10 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255, 255, 255, 0.05)',
     alignItems: 'center',
     justifyContent: 'center',
+    flexShrink: 0,
   },
   title: {
+    flexShrink: 1,
     fontSize: 24,
     fontWeight: 'bold',
     color: '#FFFFFF',
@@ -87,5 +103,6 @@ const styles = StyleSheet.create({
   rightContainer: {
     justifyContent: 'center',
     alignItems: 'center',
+    flexShrink: 0,
   },
 });

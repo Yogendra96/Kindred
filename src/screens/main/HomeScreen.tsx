@@ -7,6 +7,7 @@ import { useCarbon, useSDG } from '../../hooks/useFirebaseData';
 import { useRewardedAd } from '../../hooks/useRewardedAd';
 import { useAppStore } from '../../store/useAppStore';
 import { useToast } from '../../contexts/ToastContext';
+import HapticFeedbackService from '../../services/HapticFeedbackService';
 import Svg, {
   LinearGradient as SvgLinearGradient,
   Defs,
@@ -107,7 +108,7 @@ const HomeScreen = ({ navigation }: any) => {
 
   // ── Rewarded ad hook & consent ──────────────────────────────────────
   const { isWatched, show } = useRewardedAd();
-  const { preferences, dailyCarbonLog, logCarbonActivity } = useAppStore();
+  const { preferences, dailyCarbonLog, logCarbonActivity, undoCarbonActivity } = useAppStore();
   const { showToast } = useToast();
   const [adRequested, setAdRequested] = useState(false);
 
@@ -156,23 +157,16 @@ const HomeScreen = ({ navigation }: any) => {
       return;
     }
 
+    HapticFeedbackService.triggerSuccess();
     logCarbonActivity(type, amount);
 
-    Alert.alert(
-      'Activity Logged! 🌱',
-      `Recorded +${amount.toFixed(1)} kg CO₂ under ${type}. Want to multiply your impact? Watch a short ad to donate $0.50!`,
-      [
-        { text: 'Maybe Later', style: 'cancel' },
-        {
-          text: 'Watch & Donate',
-          style: 'default',
-          onPress: () => {
-            setAdRequested(true);
-            show();
-          },
-        },
-      ],
-    );
+    showToast(`Recorded +${amount.toFixed(1)} kg CO₂ (${type})`, 'success', {
+      label: 'Undo',
+      onPress: () => {
+        HapticFeedbackService.triggerSelection();
+        undoCarbonActivity(type, amount);
+      },
+    });
   };
 
   // ── Ad completion → claim reward via Cloud Function ────────────────
@@ -439,13 +433,14 @@ const HomeScreen = ({ navigation }: any) => {
                     key={badge.key}
                     style={[homeStyles.sdgBadge, { borderColor: badge.color }]}
                     activeOpacity={0.75}
-                    onPress={() =>
+                    onPress={() => {
+                      HapticFeedbackService.triggerSelection();
                       Alert.alert(
                         `SDG ${badge.number} — ${badge.label}`,
                         `${badge.detail}\n\nYour contribution:\n• ${actions} action${actions !== 1 ? 's' : ''} logged\n• ${kg.toFixed(2)} kg CO₂ saved`,
                         [{ text: 'Keep Going 🌱', style: 'default' }],
-                      )
-                    }
+                      );
+                    }}
                   >
                     <Text style={homeStyles.sdgBadgeEmoji}>{badge.emoji}</Text>
                     <View style={[homeStyles.sdgBadgeNumBubble, { backgroundColor: badge.color }]}>
@@ -595,6 +590,23 @@ const HomeScreen = ({ navigation }: any) => {
               );
             })}
           </View>
+          <TouchableOpacity
+            style={homeStyles.adDonateBanner}
+            activeOpacity={0.8}
+            accessibilityRole='button'
+            accessibilityLabel='Watch a short ad to donate $0.50 to climate action'
+            onPress={() => {
+              HapticFeedbackService.triggerSelection();
+              setAdRequested(true);
+              show();
+            }}
+          >
+            <Sparkle size={16} color='#38EF7D' weight='fill' />
+            <Text style={homeStyles.adDonateText}>
+              Multiply your impact · Watch a short ad to donate $0.50
+            </Text>
+            <ArrowUpRight size={15} color='#38EF7D' />
+          </TouchableOpacity>
         </View>
 
         {/* Weekly Trend Chart */}
@@ -752,7 +764,13 @@ const HomeScreen = ({ navigation }: any) => {
               },
               { icon: Tree, label: 'Carbon Offsetting', route: 'Offset' },
             ].map((feat, index) => (
-              <Pressable key={feat.label} onPress={() => navigation.navigate(feat.route)}>
+              <Pressable
+                key={feat.label}
+                onPress={() => {
+                  HapticFeedbackService.triggerSelection();
+                  navigation.navigate(feat.route);
+                }}
+              >
                 {({ pressed }) => (
                   <MotiView
                     animate={{ scale: pressed ? 0.98 : 1 }}
@@ -1164,6 +1182,25 @@ const homeStyles = StyleSheet.create({
   sdgBadgeNum: { fontSize: 11, fontWeight: '800', color: '#0A0A0C' },
   sdgBadgeLabel: { fontSize: 12, fontWeight: '700', textAlign: 'center', lineHeight: 16 },
   sdgBadgeCount: { fontSize: 11, color: 'rgba(255,255,255,0.5)', fontWeight: '600' },
+  adDonateBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    marginTop: 12,
+    paddingVertical: 11,
+    paddingHorizontal: 14,
+    borderRadius: 14,
+    backgroundColor: 'rgba(56, 239, 125, 0.08)',
+    borderWidth: 1,
+    borderColor: 'rgba(56, 239, 125, 0.28)',
+  },
+  adDonateText: {
+    flexShrink: 1,
+    fontSize: 12.5,
+    fontWeight: '700',
+    color: '#38EF7D',
+  },
 });
 
 export default HomeScreen;

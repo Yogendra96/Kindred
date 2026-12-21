@@ -130,7 +130,6 @@ const ProfileScreen = () => {
   const privateProfile = preferences?.privateProfile ?? false;
   const analytics = preferences?.analytics ?? true;
   const locationTracking = preferences?.locationTracking ?? true;
-  const darkMode = (preferences?.theme ?? 'dark') === 'dark';
   const metricUnits = (preferences?.units ?? 'metric') === 'metric';
   const ecoChargingEnabled = settings?.ecoChargingScreen ?? false;
 
@@ -190,10 +189,6 @@ const ProfileScreen = () => {
 
   const handleToggleLocationTracking = (value: boolean) => {
     updatePreferences({ locationTracking: value });
-  };
-
-  const handleToggleDarkMode = (value: boolean) => {
-    updatePreferences({ theme: value ? 'dark' : 'light' });
   };
 
   const handleToggleMetricUnits = (value: boolean) => {
@@ -686,15 +681,17 @@ const ProfileScreen = () => {
             <SettingRow
               icon={<Moon size={24} color='#38EF7D' weight='duotone' />}
               label='Dark Mode'
+              sublabel='Always dark · Light theme coming soon'
               right={
                 <Switch
-                  value={darkMode}
-                  onValueChange={handleToggleDarkMode}
+                  value={true}
+                  disabled={true}
+                  accessibilityLabel='Dark Mode, always enabled. Light theme coming soon.'
                   trackColor={{
-                    true: '#38EF7D',
+                    true: 'rgba(56,239,125,0.45)',
                     false: 'rgba(255,255,255,0.2)',
                   }}
-                  thumbColor='#fff'
+                  thumbColor='rgba(255,255,255,0.75)'
                 />
               }
             />

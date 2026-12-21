@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import React from 'react';
+import { CarbonTwinCalculator } from '../../components/CarbonTwinCalculator';
 
 export const metadata: Metadata = {
   title: 'Spatial Carbon Twin — Kindred',
@@ -64,35 +65,7 @@ export default function CarbonTwinPage() {
         </p>
       </div>
 
-      {/* Projected Summary Bar */}
-      <div
-        className="glass-card"
-        style={{
-          padding: '24px 28px',
-          marginBottom: '28px',
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))',
-          gap: '20px',
-          textAlign: 'center',
-        }}
-      >
-        <div>
-          <div style={{ fontSize: '28px', fontWeight: 800, color: '#38EF7D' }}>-5.3 t</div>
-          <div style={{ fontSize: '12px', color: 'rgba(255,255,255,0.58)', fontWeight: 700 }}>Projected Annual Reduction</div>
-        </div>
-        <div>
-          <div style={{ fontSize: '28px', fontWeight: 800, color: '#00B4DB' }}>88 / 100</div>
-          <div style={{ fontSize: '12px', color: 'rgba(255,255,255,0.58)', fontWeight: 700 }}>Simulated ESG Rating</div>
-        </div>
-        <div>
-          <div style={{ fontSize: '28px', fontWeight: 800, color: '#FF6B8B' }}>365+</div>
-          <div style={{ fontSize: '12px', color: 'rgba(255,255,255,0.58)', fontWeight: 700 }}>Animal Lives Spared / Yr</div>
-        </div>
-        <div>
-          <div style={{ fontSize: '28px', fontWeight: 800, color: '#F2C94C' }}>4.2 kg</div>
-          <div style={{ fontSize: '12px', color: 'rgba(255,255,255,0.58)', fontWeight: 700 }}>Daily Target Ceiling</div>
-        </div>
-      </div>
+      <CarbonTwinCalculator />
 
       {/* Scenario Cards */}
       <div

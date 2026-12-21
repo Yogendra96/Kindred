@@ -46,6 +46,7 @@ interface AppState {
   dailyCarbonLog: DailyCarbonLog;
   updatePreferences: (prefs: Partial<UserPreferences>) => void;
   logCarbonActivity: (type: string, amount: number) => void;
+  undoCarbonActivity: (type: string, amount: number) => void;
   resetPreferences: () => void;
 }
 
@@ -86,6 +87,26 @@ export const useAppStore = create<AppState>()(
               total: Number((current.total + amount).toFixed(2)),
               ...(key ? { [key]: Number((current[key] + amount).toFixed(2)) } : {}),
               actionsCount: current.actionsCount + 1,
+            },
+          };
+        }),
+      undoCarbonActivity: (type, amount) =>
+        set(state => {
+          const today = getTodayKey();
+          if (state.dailyCarbonLog?.date !== today) {
+            return state;
+          }
+          const current = state.dailyCarbonLog;
+          const key =
+            type === 'transportation' || type === 'food' || type === 'energy' || type === 'waste'
+              ? type
+              : null;
+          return {
+            dailyCarbonLog: {
+              ...current,
+              total: Number(Math.max(0, current.total - amount).toFixed(2)),
+              ...(key ? { [key]: Number(Math.max(0, current[key] - amount).toFixed(2)) } : {}),
+              actionsCount: Math.max(0, current.actionsCount - 1),
             },
           };
         }),
