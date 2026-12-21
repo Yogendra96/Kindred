@@ -1,20 +1,19 @@
 import React from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { Plus_Jakarta_Sans } from 'next/font/google';
 import './globals.css';
 import { SpaceBackdrop } from '../components/SpaceBackdrop';
+import { SiteHeader } from '../components/SiteHeader';
 import { WebProviders } from '../components/WebProviders';
-import {
-  LeafEmblemIcon,
-  BriefcaseIcon,
-  StorefrontIcon,
-  HouseIcon,
-  PawIcon,
-  GlobeIcon,
-  QrCardIcon,
-  BroadcastIcon,
-  ShieldCheckIcon,
-} from '../components/KindredIcons';
+import { LeafEmblemIcon } from '../components/KindredIcons';
+
+const plusJakarta = Plus_Jakarta_Sans({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700', '800'],
+  variable: '--font-jakarta',
+  display: 'swap',
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://kindred.earth'),
@@ -29,79 +28,29 @@ export const metadata: Metadata = {
   },
 };
 
-const NAV_ITEMS = [
-  { href: '/jobs', label: 'Careers', Icon: BriefcaseIcon, color: '#38EF7D' },
-  { href: '/veggregator', label: 'Veggregator', Icon: StorefrontIcon, color: '#00B4DB' },
-  { href: '/stays', label: 'Stays', Icon: HouseIcon, color: '#A78BFA' },
-  { href: '/rescues', label: 'Rescues', Icon: PawIcon, color: '#FF6B8B' },
-  { href: '/travel', label: 'Travel', Icon: GlobeIcon, color: '#38BDF8' },
-  { href: '/card', label: 'Card', Icon: QrCardIcon, color: '#38EF7D' },
-  { href: '/beacon', label: 'Beacon', Icon: BroadcastIcon, color: '#38EF7D' },
-  { href: '/assurance', label: 'Assurance', Icon: ShieldCheckIcon, color: '#38EF7D' },
-];
-
 export default function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
+    <html lang="en" className={plusJakarta.variable}>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="theme-color" content="#080C10" />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
-          rel="stylesheet"
-        />
       </head>
       <body>
+        <a href="#main-content" className="skip-link">
+          Skip to main content
+        </a>
         <SpaceBackdrop />
 
         <div className="app-shell">
-          {/* Spatial Glass Navigation Header */}
-          <header className="navbar">
-            <div className="nav-container">
-              <Link href="/" className="logo">
-                <span className="logo-emblem" aria-hidden="true">
-                  <LeafEmblemIcon size={18} />
-                </span>
-                <span className="logo-text">Kindred</span>
-                <span className="logo-badge">SPATIAL</span>
-              </Link>
-
-              <nav className="nav-links" aria-label="Main navigation">
-                {NAV_ITEMS.map(({ href, label, Icon, color }) => (
-                  <Link key={href} href={href} className="nav-item">
-                    <span className="nav-icon" style={{ color }}>
-                      <Icon size={15} />
-                    </span>
-                    <span>{label}</span>
-                  </Link>
-                ))}
-              </nav>
-
-              <a href="kindred://home" className="btn-get-app">
-                Open App
-              </a>
-            </div>
-            <nav className="mobile-nav-strip" aria-label="Mobile navigation">
-              {NAV_ITEMS.map(({ href, label, Icon, color }) => (
-                <Link key={href} href={href} className="mobile-nav-pill">
-                  <span style={{ color, display: 'inline-flex' }}>
-                    <Icon size={14} />
-                  </span>
-                  <span>{label}</span>
-                </Link>
-              ))}
-            </nav>
-          </header>
+          <SiteHeader />
 
           {/* Main Content */}
-          <main className="main-content">
+          <main id="main-content" className="main-content">
             <WebProviders>{children}</WebProviders>
           </main>
 
@@ -122,7 +71,7 @@ export default function RootLayout({
               <div className="footer-col">
                 <h4>Discovery</h4>
                 <ul>
-                  <li><Link href="/jobs">Cruelty-Free Jobs</Link></li>
+                  <li><Link href="/jobs">Cruelty-Free Careers</Link></li>
                   <li><Link href="/veggregator">Veggregator Shop</Link></li>
                   <li><Link href="/stays">Vegan Stays &amp; Sanctuaries</Link></li>
                   <li><Link href="/travel">Vegan World Travel</Link></li>
@@ -139,7 +88,7 @@ export default function RootLayout({
                   <li><Link href="/scanner">Reality Lens Scanner</Link></li>
                   <li><Link href="/wallet">Impact Wallet</Link></li>
                   <li><Link href="/card">Ethical Bio Card</Link></li>
-                  <li><Link href="/beacon">Kindred Beacon Radar</Link></li>
+                  <li><Link href="/beacon">Beacon Radar</Link></li>
                   <li><Link href="/auth">Account &amp; Sync</Link></li>
                   <li><Link href="/privacy">Privacy Policy (DPDP &amp; GDPR)</Link></li>
                   <li><Link href="/terms">Terms of Service</Link></li>
@@ -155,7 +104,7 @@ export default function RootLayout({
               </div>
             </div>
             <div className="footer-bottom">
-              <p>&copy; {new Date().getFullYear()} Kindred Earth Inc. · Built for the planet and every living being.</p>
+              © 2026 Kindred Earth Inc. All Rights Reserved. Plant-based, planet-positive &amp; zero-cruelty.
             </div>
           </footer>
         </div>

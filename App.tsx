@@ -84,7 +84,7 @@ const App = () => {
                 >
                   <BottomSheetModalProvider>
                     <View style={styles.root}>
-                      <StatusBar barStyle='light-content' backgroundColor='#007AFF' />
+                      <StatusBar barStyle='light-content' backgroundColor='#080C10' />
                       <AppNavigator />
                       {/* Offline banner sits on top of everything — only visible when offline/syncing */}
                       <OfflineBanner />

@@ -50,30 +50,28 @@ const MainTabs = () => {
 
           if (route.name === 'Home') return <House size={size} color={color} weight={weight} />;
           if (route.name === 'Map') return <MapTrifold size={size} color={color} weight={weight} />;
-          if (route.name === 'Profile') return <User size={size} color={color} weight={weight} />;
           if (route.name === 'Social') return <Users size={size} color={color} weight={weight} />;
           if (route.name === 'Market')
             return <ShoppingCart size={size} color={color} weight={weight} />;
-          if (route.name === 'Awards') return <Trophy size={size} color={color} weight={weight} />;
+          if (route.name === 'Profile') return <User size={size} color={color} weight={weight} />;
 
           return null;
         },
-        tabBarActiveTintColor: '#007AFF', // You could use spatialColors.primary here
-        tabBarInactiveTintColor: 'gray',
+        tabBarActiveTintColor: '#38EF7D',
+        tabBarInactiveTintColor: 'rgba(255,255,255,0.48)',
         tabBarTestID: `${route.name.toLowerCase()}-tab`,
         tabBarStyle: {
-          backgroundColor: '#1C1C1E', // Dark mode support
-          borderTopColor: 'rgba(255,255,255,0.1)',
+          backgroundColor: '#0B1016',
+          borderTopColor: 'rgba(255,255,255,0.08)',
         },
         headerShown: false,
       })}
     >
       <Tab.Screen name='Home' component={HomeScreen} />
       <Tab.Screen name='Map' component={MapScreen} />
-      <Tab.Screen name='Profile' component={ProfileScreen} />
       <Tab.Screen name='Social' component={SocialScreen} />
       <Tab.Screen name='Market' component={MarketplaceScreen} />
-      <Tab.Screen name='Awards' component={AchievementsScreen} />
+      <Tab.Screen name='Profile' component={ProfileScreen} />
     </Tab.Navigator>
   );
 };
@@ -93,6 +91,7 @@ const AppNavigator = () => {
         }}
       >
         <Stack.Screen name='MainTabs' component={MainTabs} options={{ headerShown: false }} />
+        <Stack.Screen name='Achievements' component={AchievementsScreen} />
         <Stack.Screen name='CarbonTwin' component={CarbonTwinScreen} />
         <Stack.Screen name='VisionCamera' component={VisionCameraScreen} />
         <Stack.Screen name='Verification' component={VerificationCenterScreen} />

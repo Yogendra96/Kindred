@@ -33,6 +33,7 @@ import { SUPPORTED_LANGUAGES } from '../../i18n';
 import Svg, { LinearGradient as SvgLinearGradient, Defs, Stop, Rect } from 'react-native-svg';
 import { SpaceBackground } from '../../components/common/SpaceBackground';
 import { GlassCard } from '../../components/common/GlassCard';
+import { KindredBottomSheet } from '../../components/ui/KindredBottomSheet';
 import {
   Plant,
   Fire,
@@ -60,6 +61,8 @@ import {
   ShieldCheck,
   FileText,
   QrCode,
+  Check,
+  Trophy,
 } from 'phosphor-react-native';
 
 const BADGES = [
@@ -133,6 +136,7 @@ const ProfileScreen = () => {
 
   const [customDisplayName, setCustomDisplayName] = useState<string | null>(null);
   const [modalInputValue, setModalInputValue] = useState('');
+  const [activeSheet, setActiveSheet] = useState<'language' | 'signout' | 'delete' | null>(null);
   const [inputModal, setInputModal] = useState<{
     visible: boolean;
     title: string;
@@ -157,17 +161,14 @@ const ProfileScreen = () => {
     SUPPORTED_LANGUAGES.find(l => l.code === currentLanguageCode) || SUPPORTED_LANGUAGES[0];
 
   const handleSelectLanguage = () => {
-    Alert.alert('Language / भाषा / Idioma', 'Select your preferred app language:', [
-      ...SUPPORTED_LANGUAGES.map(lang => ({
-        text: `${lang.nativeLabel} (${lang.label})`,
-        onPress: () => {
-          i18n.changeLanguage(lang.code);
-          updatePreferences({ language: lang.code });
-          showToast(`Language set to ${lang.nativeLabel}`, 'success');
-        },
-      })),
-      { text: 'Cancel', style: 'cancel' },
-    ]);
+    setActiveSheet('language');
+  };
+
+  const applyLanguage = (code: SupportedLanguageCode, nativeLabel: string) => {
+    i18n.changeLanguage(code);
+    updatePreferences({ language: code });
+    setActiveSheet(null);
+    showToast(`Language set to ${nativeLabel}`, 'success');
   };
 
   const handleToggleNotifications = (value: boolean) => {
@@ -212,76 +213,61 @@ const ProfileScreen = () => {
   const displayEmail = user?.email || 'hello@kindred.earth';
 
   const handleSignOut = () => {
-    Alert.alert('Sign Out', 'Are you sure you want to sign out?', [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Sign Out',
-        style: 'destructive',
-        onPress: () => {
-          safeSignOut();
-          showToast('Signed out. See you next time! 🌿', 'info');
-        },
-      },
-    ]);
+    setActiveSheet('signout');
+  };
+
+  const confirmSignOut = () => {
+    setActiveSheet(null);
+    safeSignOut();
+    showToast('Signed out. See you next time! 🌿', 'info');
   };
 
   const handleDeleteAccount = () => {
-    Alert.alert(
-      'Delete Account',
-      'This is permanent. All your carbon savings history, user settings, profile data, and session credentials will be permanently erased. Are you sure you want to proceed?',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Delete Permanently',
-          style: 'destructive',
-          onPress: async () => {
-            try {
-              // 1. Attempt server-side cascade deletion (purges Firestore subcollections + Auth record)
-              try {
-                const deleteFn = functions().httpsCallable('deleteUserAccount');
-                await deleteFn();
-              } catch (fnErr) {
-                console.warn(
-                  'Server deleteUserAccount failed, falling back to direct auth delete:',
-                  fnErr,
-                );
-                const currentUser = getSafeCurrentUser();
-                if (currentUser) {
-                  await currentUser.delete();
-                }
-              }
+    setActiveSheet('delete');
+  };
 
-              // 2. Clear local storage and security session
-              await AsyncStorage.clear();
-              await zeroTrustSecurityService.destroySession();
+  const confirmDeleteAccount = async () => {
+    setActiveSheet(null);
+    try {
+      // 1. Attempt server-side cascade deletion (purges Firestore subcollections + Auth record)
+      try {
+        const deleteFn = functions().httpsCallable('deleteUserAccount');
+        await deleteFn();
+      } catch (fnErr) {
+        console.warn('Server deleteUserAccount failed, falling back to direct auth delete:', fnErr);
+        const currentUser = getSafeCurrentUser();
+        if (currentUser) {
+          await currentUser.delete();
+        }
+      }
 
-              showToast('Account and all personal data deleted successfully.', 'success');
-            } catch (error) {
-              console.error('Error during account deletion:', error);
-              const authError = error as { code?: string };
-              if (authError.code === 'auth/requires-recent-login') {
-                Alert.alert(
-                  'Re-authentication Required',
-                  'For security reasons, you must sign out and sign back in before deleting your account.',
-                  [
-                    { text: 'Cancel', style: 'cancel' },
-                    {
-                      text: 'Sign Out',
-                      style: 'destructive',
-                      onPress: () => {
-                        safeSignOut();
-                      },
-                    },
-                  ],
-                );
-              } else {
-                showToast('Failed to delete account. Please try again.', 'error');
-              }
-            }
-          },
-        },
-      ],
-    );
+      // 2. Clear local storage and security session
+      await AsyncStorage.clear();
+      await zeroTrustSecurityService.destroySession();
+
+      showToast('Account and all personal data deleted successfully.', 'success');
+    } catch (error) {
+      console.error('Error during account deletion:', error);
+      const authError = error as { code?: string };
+      if (authError.code === 'auth/requires-recent-login') {
+        Alert.alert(
+          'Re-authentication Required',
+          'For security reasons, you must sign out and sign back in before deleting your account.',
+          [
+            { text: 'Cancel', style: 'cancel' },
+            {
+              text: 'Sign Out',
+              style: 'destructive',
+              onPress: () => {
+                safeSignOut();
+              },
+            },
+          ],
+        );
+      } else {
+        showToast('Failed to delete account. Please try again.', 'error');
+      }
+    }
   };
 
   const handleEditProfile = () => {
@@ -781,6 +767,11 @@ const ProfileScreen = () => {
           <GlassCard style={styles.sectionCard}>
             {[
               {
+                icon: <Trophy size={24} color='#FFD700' weight='duotone' />,
+                label: 'Awards & Achievements',
+                onPress: () => navigation.navigate('Achievements' as never),
+              },
+              {
                 icon: <ShieldCheck size={24} color='#38EF7D' weight='duotone' />,
                 label: 'Privacy Policy',
                 onPress: () => Linking.openURL('https://kindred.earth/privacy'),
@@ -898,6 +889,95 @@ const ProfileScreen = () => {
           </GlassCard>
         </View>
       </Modal>
+
+      {/* Dark Spatial Action Bottom Sheets */}
+      {activeSheet === 'language' && (
+        <KindredBottomSheet
+          visible={true}
+          onClose={() => setActiveSheet(null)}
+          snapPoints={['44%']}
+        >
+          <View>
+            <Text style={sheetStyles.title}>Select Language</Text>
+            <Text style={sheetStyles.subtitle}>Language / भाषा / Idioma</Text>
+            {SUPPORTED_LANGUAGES.map(lang => {
+              const selected = lang.code === currentLanguageCode;
+              return (
+                <TouchableOpacity
+                  key={lang.code}
+                  style={[sheetStyles.optionRow, selected && sheetStyles.optionRowActive]}
+                  onPress={() => applyLanguage(lang.code, lang.nativeLabel)}
+                >
+                  <View>
+                    <Text style={sheetStyles.optionLabel}>{lang.nativeLabel}</Text>
+                    <Text style={sheetStyles.optionSub}>{lang.label}</Text>
+                  </View>
+                  {selected && <Check size={20} color='#38EF7D' weight='bold' />}
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+        </KindredBottomSheet>
+      )}
+
+      {activeSheet === 'signout' && (
+        <KindredBottomSheet
+          visible={true}
+          onClose={() => setActiveSheet(null)}
+          snapPoints={['36%']}
+        >
+          <View>
+            <Text style={sheetStyles.title}>Sign Out</Text>
+            <Text style={sheetStyles.subtitle}>
+              Your local preferences stay cached on this device. Sign back in anytime to sync.
+            </Text>
+            <View style={modalStyles.buttonRow}>
+              <TouchableOpacity
+                style={[modalStyles.button, modalStyles.cancelButton]}
+                onPress={() => setActiveSheet(null)}
+              >
+                <Text style={modalStyles.cancelText}>Cancel</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[modalStyles.button, sheetStyles.dangerButton]}
+                onPress={confirmSignOut}
+              >
+                <Text style={sheetStyles.dangerText}>Sign Out</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </KindredBottomSheet>
+      )}
+
+      {activeSheet === 'delete' && (
+        <KindredBottomSheet
+          visible={true}
+          onClose={() => setActiveSheet(null)}
+          snapPoints={['42%']}
+        >
+          <View>
+            <Text style={sheetStyles.title}>Delete Account</Text>
+            <Text style={sheetStyles.subtitle}>
+              This is permanent. Your carbon savings history, settings, profile data, and session
+              credentials will be erased.
+            </Text>
+            <View style={modalStyles.buttonRow}>
+              <TouchableOpacity
+                style={[modalStyles.button, modalStyles.cancelButton]}
+                onPress={() => setActiveSheet(null)}
+              >
+                <Text style={modalStyles.cancelText}>Cancel</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[modalStyles.button, sheetStyles.dangerButton]}
+                onPress={confirmDeleteAccount}
+              >
+                <Text style={sheetStyles.dangerText}>Delete Permanently</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </KindredBottomSheet>
+      )}
     </SpaceBackground>
   );
 };
@@ -1176,6 +1256,55 @@ const modalStyles = StyleSheet.create({
   },
   submitText: {
     color: '#0A0A0C',
+    fontSize: 15,
+    fontWeight: '700',
+  },
+});
+
+const sheetStyles = StyleSheet.create({
+  title: {
+    fontSize: 20,
+    fontWeight: '800',
+    color: '#FFFFFF',
+    marginBottom: 6,
+  },
+  subtitle: {
+    fontSize: 13.5,
+    color: 'rgba(255,255,255,0.65)',
+    lineHeight: 20,
+    marginBottom: 18,
+  },
+  optionRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: 14,
+    paddingHorizontal: 16,
+    borderRadius: 14,
+    backgroundColor: 'rgba(255,255,255,0.04)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.08)',
+    marginBottom: 10,
+  },
+  optionRowActive: {
+    borderColor: 'rgba(56,239,125,0.48)',
+    backgroundColor: 'rgba(56,239,125,0.1)',
+  },
+  optionLabel: {
+    fontSize: 15.5,
+    fontWeight: '700',
+    color: '#FFFFFF',
+  },
+  optionSub: {
+    fontSize: 12,
+    color: 'rgba(255,255,255,0.52)',
+    marginTop: 2,
+  },
+  dangerButton: {
+    backgroundColor: '#FF416C',
+  },
+  dangerText: {
+    color: '#FFFFFF',
     fontSize: 15,
     fontWeight: '700',
   },

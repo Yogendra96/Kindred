@@ -454,6 +454,8 @@ const HomeScreen = ({ navigation }: any) => {
                     <Text
                       style={[homeStyles.sdgBadgeLabel, { color: badge.color }]}
                       numberOfLines={2}
+                      adjustsFontSizeToFit
+                      minimumFontScale={0.82}
                     >
                       {badge.label}
                     </Text>
@@ -671,6 +673,7 @@ const HomeScreen = ({ navigation }: any) => {
           <Text style={styles.sectionTitle}>Masterpiece Features</Text>
           <View style={styles.featureList}>
             {[
+              { icon: Trophy, label: 'Awards & Achievements', route: 'Achievements' },
               { icon: Cpu, label: 'Carbon Twin', route: 'CarbonTwin' },
               {
                 icon: Camera,
@@ -704,42 +707,42 @@ const HomeScreen = ({ navigation }: any) => {
               },
               {
                 icon: Briefcase,
-                label: 'Cruelty-Free Jobs',
+                label: 'Cruelty-Free Careers',
                 route: 'VeganJobs',
               },
               {
                 icon: Storefront,
-                label: 'Veggregator & Ethical Shop',
+                label: 'Veggregator Shop',
                 route: 'Veggregator',
               },
               {
                 icon: House,
-                label: 'Vegan Stays & Homestays',
+                label: 'Vegan Stays & Sanctuaries',
                 route: 'VeganStays',
               },
               {
                 icon: PawPrint,
-                label: '🐾 Swipe to Save (Animal Bills)',
+                label: 'Swipe to Save',
                 route: 'RescueSwipe',
               },
               {
                 icon: QrCode,
-                label: '📇 Ethical Card & Bio Hub',
+                label: 'Ethical Bio Card',
                 route: 'EthicalCard',
               },
               {
                 icon: Broadcast,
-                label: '📡 Crossed Paths (Beacon)',
+                label: 'Beacon Radar',
                 route: 'CrossedPaths',
               },
               {
                 icon: ShieldCheck,
-                label: '🛡️ Sanctuary Assurance (Pool)',
+                label: 'Sanctuary Assurance',
                 route: 'SanctuaryAssurance',
               },
               {
                 icon: Sparkle,
-                label: 'Ethical Launchpad (Plant VC)',
+                label: 'Ethical Launchpad',
                 route: 'EthicalLaunchpad',
               },
               {
@@ -1132,12 +1135,13 @@ const homeStyles = StyleSheet.create({
   },
   sdgScroll: { paddingHorizontal: 16, gap: 12 },
   sdgBadge: {
-    width: 120,
-    height: 140,
+    width: 138,
+    minHeight: 156,
     backgroundColor: 'rgba(255,255,255,0.03)',
     borderWidth: 1,
     borderRadius: 16,
-    padding: 12,
+    paddingHorizontal: 10,
+    paddingVertical: 14,
     alignItems: 'center',
     justifyContent: 'space-between',
   },
