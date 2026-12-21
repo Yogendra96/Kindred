@@ -165,6 +165,7 @@ export const SanctuaryAssuranceScreen: React.FC = () => {
           <TouchableOpacity
             style={styles.backButton}
             onPress={() => navigation.goBack()}
+            accessibilityRole='button'
             accessibilityLabel='Go back'
           >
             <ArrowLeft size={22} color='#fff' />
@@ -214,6 +215,9 @@ export const SanctuaryAssuranceScreen: React.FC = () => {
             testID='tab-assurance-claims'
             style={[styles.tabItem, activeTab === 'claims' && styles.tabItemActive]}
             onPress={() => setActiveTab('claims')}
+            accessibilityRole='tab'
+            accessibilityLabel={`Emergency Claims, ${claims.length} claims`}
+            accessibilityState={{ selected: activeTab === 'claims' }}
           >
             <FirstAid size={16} color={activeTab === 'claims' ? '#fff' : '#8E8E93'} />
             <Text style={[styles.tabLabel, activeTab === 'claims' && styles.tabLabelActive]}>
@@ -225,6 +229,9 @@ export const SanctuaryAssuranceScreen: React.FC = () => {
             testID='tab-assurance-underwrite'
             style={[styles.tabItem, activeTab === 'underwrite' && styles.tabItemActive]}
             onPress={() => setActiveTab('underwrite')}
+            accessibilityRole='tab'
+            accessibilityLabel='Back the Pool'
+            accessibilityState={{ selected: activeTab === 'underwrite' }}
           >
             <ShieldCheck size={16} color={activeTab === 'underwrite' ? '#fff' : '#8E8E93'} />
             <Text style={[styles.tabLabel, activeTab === 'underwrite' && styles.tabLabelActive]}>
@@ -236,6 +243,9 @@ export const SanctuaryAssuranceScreen: React.FC = () => {
             testID='tab-assurance-submit'
             style={[styles.tabItem, activeTab === 'submit' && styles.tabItemActive]}
             onPress={() => setActiveTab('submit')}
+            accessibilityRole='tab'
+            accessibilityLabel='Sanctuary Portal'
+            accessibilityState={{ selected: activeTab === 'submit' }}
           >
             <Plus size={16} color={activeTab === 'submit' ? '#fff' : '#8E8E93'} />
             <Text style={[styles.tabLabel, activeTab === 'submit' && styles.tabLabelActive]}>

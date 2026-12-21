@@ -1,7 +1,9 @@
 'use client';
 
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useQueryState } from 'nuqs';
+import { useSavedItems } from '../lib/useSavedItems';
+import { BookmarkButton } from './BookmarkButton';
 
 export interface ProductItem {
   id: string;
@@ -20,10 +22,13 @@ const BRAND_FILTERS = ['All Makers', 'Naked Cocoa Co.', 'Flora Botanical Ferment
 export function VeggregatorExplorer({ products }: { products: ProductItem[] }) {
   const [query, setQuery] = useQueryState('q', { defaultValue: '' });
   const [brand, setBrand] = useQueryState('brand', { defaultValue: 'All Makers' });
+  const [savedOnly, setSavedOnly] = useState(false);
+  const { count: savedCount, isSaved, toggle: toggleSaved } = useSavedItems('kindred-saved-products');
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return products.filter(p => {
+      if (savedOnly && !isSaved(p.id)) return false;
       const brandMatch = brand === 'All Makers' || p.brand === brand;
       if (!brandMatch) return false;
       if (!q) return true;
@@ -33,7 +38,7 @@ export function VeggregatorExplorer({ products }: { products: ProductItem[] }) {
         p.tagline.toLowerCase().includes(q)
       );
     });
-  }, [products, query, brand]);
+  }, [products, query, brand, savedOnly, isSaved]);
 
   return (
     <div>
@@ -64,7 +69,7 @@ export function VeggregatorExplorer({ products }: { products: ProductItem[] }) {
             outline: 'none',
           }}
         />
-        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
           {BRAND_FILTERS.map(b => {
             const active = brand === b;
             return (
@@ -72,23 +77,20 @@ export function VeggregatorExplorer({ products }: { products: ProductItem[] }) {
                 key={b}
                 type="button"
                 onClick={() => setBrand(b)}
-                style={{
-                  padding: '7px 13px',
-                  borderRadius: '999px',
-                  fontSize: '12px',
-                  fontWeight: 700,
-                  cursor: 'pointer',
-                  border: active
-                    ? '1px solid rgba(56, 239, 125, 0.55)'
-                    : '1px solid rgba(255, 255, 255, 0.12)',
-                  background: active ? 'rgba(56, 239, 125, 0.16)' : 'rgba(255, 255, 255, 0.04)',
-                  color: active ? '#38EF7D' : 'rgba(255, 255, 255, 0.78)',
-                }}
+                className={`ui-chip${active ? ' ui-chip-active' : ''}`}
               >
                 {b}
               </button>
             );
           })}
+          <button
+            type="button"
+            onClick={() => setSavedOnly(prev => !prev)}
+            aria-pressed={savedOnly}
+            className={`ui-chip${savedOnly ? ' ui-chip-active' : ''}`}
+          >
+            Saved ({savedCount})
+          </button>
         </div>
       </div>
 
@@ -138,21 +140,28 @@ export function VeggregatorExplorer({ products }: { products: ProductItem[] }) {
               <div style={{ background: 'rgba(255,107,107,0.1)', color: '#FF8787', padding: '6px 10px', borderRadius: '8px', fontSize: '11px', fontWeight: 600, marginBottom: '14px' }}>
                 {p.impact}
               </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
                 <span style={{ fontSize: '20px', fontWeight: 900, color: '#fff' }}>${p.price.toFixed(2)}</span>
-                <a
-                  href="kindred://veggregator"
-                  style={{
-                    background: '#38EF7D',
-                    color: '#0A0F1D',
-                    padding: '8px 16px',
-                    borderRadius: '10px',
-                    fontWeight: 800,
-                    fontSize: '12px',
-                  }}
-                >
-                  Order in App →
-                </a>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <BookmarkButton
+                    saved={isSaved(p.id)}
+                    label={p.name}
+                    onToggle={() => toggleSaved(p.id)}
+                  />
+                  <a
+                    href="kindred://veggregator"
+                    style={{
+                      background: '#38EF7D',
+                      color: '#0A0F1D',
+                      padding: '8px 16px',
+                      borderRadius: '10px',
+                      fontWeight: 800,
+                      fontSize: '12px',
+                    }}
+                  >
+                    Order in App →
+                  </a>
+                </div>
               </div>
             </div>
           ))}

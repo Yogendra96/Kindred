@@ -2,6 +2,8 @@ import type { Metadata } from 'next';
 import React from 'react';
 import { toQR } from 'toqr';
 import { fetchPublicFirestoreDoc } from '../../../lib/firestorePublic';
+import { Breadcrumbs } from '../../../components/Breadcrumbs';
+import { ShareButton } from '../../../components/ShareButton';
 
 export const dynamic = 'force-dynamic';
 
@@ -354,6 +356,20 @@ export default async function UserBioPage({ params }: PageProps) {
 
   return (
     <div style={{ maxWidth: '640px', margin: '0 auto', padding: '40px 20px 80px' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '12px' }}>
+        <Breadcrumbs
+          items={[
+            { label: 'Home', href: '/' },
+            { label: 'Bio Cards', href: '/card' },
+            { label: profile.name },
+          ]}
+        />
+        <ShareButton
+          title={`${profile.name} — Kindred Ethical Card`}
+          text={`${profile.name} · ${profile.title} at ${profile.organization}`}
+          path={`/u/${profile.username}`}
+        />
+      </div>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}

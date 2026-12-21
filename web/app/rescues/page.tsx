@@ -2,6 +2,8 @@ import type { Metadata } from 'next';
 import React from 'react';
 import { fetchPublicFirestoreCollection } from '../../lib/firestorePublic';
 import { RescuesExplorer, type RescueBillItem, type SanctuaryItem } from '../../components/RescuesExplorer';
+import { Breadcrumbs } from '../../components/Breadcrumbs';
+import { ShareButton } from '../../components/ShareButton';
 
 export const dynamic = 'force-dynamic';
 
@@ -117,6 +119,14 @@ export default async function RescuesPage({
 
   return (
     <div style={{ maxWidth: '1100px', margin: '0 auto', padding: '40px 24px' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '12px' }}>
+        <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Animal Rescues' }]} />
+        <ShareButton
+          title="Kindred Animal Rescue Hub"
+          text="Sponsor verified farm animal sanctuary meals and emergency vet bills."
+          path="/rescues"
+        />
+      </div>
       {query?.status === 'success' && (
         <div
           style={{

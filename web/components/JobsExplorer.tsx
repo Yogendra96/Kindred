@@ -1,7 +1,9 @@
 'use client';
 
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useQueryState } from 'nuqs';
+import { useSavedItems } from '../lib/useSavedItems';
+import { BookmarkButton } from './BookmarkButton';
 
 export interface JobItem {
   id: string;
@@ -25,10 +27,13 @@ const CATEGORIES = [
 export function JobsExplorer({ jobs }: { jobs: JobItem[] }) {
   const [query, setQuery] = useQueryState('q', { defaultValue: '' });
   const [category, setCategory] = useQueryState('category', { defaultValue: 'All' });
+  const [savedOnly, setSavedOnly] = useState(false);
+  const { count: savedCount, isSaved, toggle: toggleSaved } = useSavedItems('kindred-saved-jobs');
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return jobs.filter(job => {
+      if (savedOnly && !isSaved(job.id)) return false;
       const catMatch = category === 'All' || job.category === category;
       if (!catMatch) return false;
       if (!q) return true;
@@ -39,7 +44,7 @@ export function JobsExplorer({ jobs }: { jobs: JobItem[] }) {
         job.description.toLowerCase().includes(q)
       );
     });
-  }, [jobs, query, category]);
+  }, [jobs, query, category, savedOnly, isSaved]);
 
   return (
     <div>
@@ -71,7 +76,7 @@ export function JobsExplorer({ jobs }: { jobs: JobItem[] }) {
             outline: 'none',
           }}
         />
-        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
           {CATEGORIES.map(cat => {
             const active = category === cat;
             return (
@@ -79,23 +84,20 @@ export function JobsExplorer({ jobs }: { jobs: JobItem[] }) {
                 key={cat}
                 type="button"
                 onClick={() => setCategory(cat)}
-                style={{
-                  padding: '7px 13px',
-                  borderRadius: '999px',
-                  fontSize: '12px',
-                  fontWeight: 700,
-                  cursor: 'pointer',
-                  border: active
-                    ? '1px solid rgba(56, 239, 125, 0.55)'
-                    : '1px solid rgba(255, 255, 255, 0.12)',
-                  background: active ? 'rgba(56, 239, 125, 0.16)' : 'rgba(255, 255, 255, 0.04)',
-                  color: active ? '#38EF7D' : 'rgba(255, 255, 255, 0.78)',
-                }}
+                className={`ui-chip${active ? ' ui-chip-active' : ''}`}
               >
                 {cat}
               </button>
             );
           })}
+          <button
+            type="button"
+            onClick={() => setSavedOnly(prev => !prev)}
+            aria-pressed={savedOnly}
+            className={`ui-chip${savedOnly ? ' ui-chip-active' : ''}`}
+          >
+            Saved ({savedCount})
+          </button>
         </div>
       </div>
 
@@ -159,7 +161,12 @@ export function JobsExplorer({ jobs }: { jobs: JobItem[] }) {
                 </div>
               </div>
 
-              <div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                <BookmarkButton
+                  saved={isSaved(job.id)}
+                  label={job.title}
+                  onToggle={() => toggleSaved(job.id)}
+                />
                 <a
                   href="kindred://jobs"
                   style={{

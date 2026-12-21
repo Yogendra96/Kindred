@@ -6,7 +6,6 @@ import {
   ScrollView,
   TouchableOpacity,
   TextInput,
-  Alert,
   RefreshControl,
   Linking,
 } from 'react-native';
@@ -21,6 +20,7 @@ import { SpaceBackground } from '../../components/common/SpaceBackground';
 import { GlassCard } from '../../components/common/GlassCard';
 import EmptyState from '../../components/ui/EmptyState';
 import CategoryChip from '../../components/ui/CategoryChip';
+import KindredBottomSheet from '../../components/ui/KindredBottomSheet';
 
 // ─── Thrift Store Mock Data ──────────────────────────────────────────────────
 
@@ -186,6 +186,8 @@ const ThriftStoreTab = () => {
   const { showToast } = useToast();
   const [search, setSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
+  const [activeItem, setActiveItem] = useState<(typeof THRIFT_ITEMS)[0] | null>(null);
+  const [listSheetOpen, setListSheetOpen] = useState(false);
 
   const [refreshing, setRefreshing] = useState(false);
   const onRefresh = () => {
@@ -204,36 +206,40 @@ const ThriftStoreTab = () => {
   const totalCO2 = filtered.reduce((sum, item) => sum + item.co2Saved, 0).toFixed(1);
 
   const handleItemPress = (item: (typeof THRIFT_ITEMS)[0]) => {
-    Alert.alert(
-      `${item.emoji} ${item.title}`,
-      `${item.description}\n\n📦 Condition: ${item.condition}\n👤 Seller: ${item.seller}\n📍 ${item.location}\n💰 $${item.price} (was $${item.originalPrice})\n🌱 ${item.co2Saved} kg CO₂ saved vs buying new`,
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Contact Seller',
-          onPress: () => {
-            const subject = encodeURIComponent(`Inquiry: ${item.title} (Seller: ${item.seller})`);
-            const body = encodeURIComponent(
-              `Hi ${item.seller},\n\nI am interested in purchasing your "${item.title}" listed for $${item.price} on Kindred Marketplace.\n\nCould you please let me know if it is still available?\n\nBest regards,`,
-            );
-            Linking.openURL(
-              `mailto:marketplace@kindred.earth?subject=${subject}&body=${body}`,
-            ).catch(() => {
-              showToast('Inquiry drafted to Kindred Marketplace Concierge!', 'success');
-            });
-          },
-        },
-        {
-          text: 'Buy — $' + item.price,
-          onPress: () =>
-            showToast(
-              `🎉 Purchased! You saved $${item.originalPrice - item.price} and ${
-                item.co2Saved
-              } kg of CO₂!`,
-              'success',
-            ),
-        },
-      ],
+    setActiveItem(item);
+  };
+
+  const handleContactSeller = (item: (typeof THRIFT_ITEMS)[0]) => {
+    setActiveItem(null);
+    const subject = encodeURIComponent(`Inquiry: ${item.title} (Seller: ${item.seller})`);
+    const body = encodeURIComponent(
+      `Hi ${item.seller},\n\nI am interested in purchasing your "${item.title}" listed for $${item.price} on Kindred Marketplace.\n\nCould you please let me know if it is still available?\n\nBest regards,`,
+    );
+    Linking.openURL(`mailto:marketplace@kindred.earth?subject=${subject}&body=${body}`).catch(
+      () => {
+        showToast('Inquiry drafted to Kindred Marketplace Concierge!', 'success');
+      },
+    );
+  };
+
+  const handleBuyItem = (item: (typeof THRIFT_ITEMS)[0]) => {
+    setActiveItem(null);
+    showToast(
+      `🎉 Purchased! You saved $${item.originalPrice - item.price} and ${item.co2Saved} kg of CO₂!`,
+      'success',
+    );
+  };
+
+  const handleSubmitListingEmail = () => {
+    setListSheetOpen(false);
+    const subject = encodeURIComponent('New Pre-Loved Item Submission - Kindred');
+    const body = encodeURIComponent(
+      'Item Title:\nCategory (Clothing/Electronics/Furniture/Books/Other):\nCondition (Like New/Good/Fair):\nAsking Price ($):\nEstimated CO2 Savings (kg):\nDescription:\n\n(Please attach clear item photos to this email)',
+    );
+    Linking.openURL(`mailto:marketplace@kindred.earth?subject=${subject}&body=${body}`).catch(
+      () => {
+        showToast('Submission opened. Email details to marketplace@kindred.earth', 'info');
+      },
     );
   };
 
@@ -324,36 +330,88 @@ const ThriftStoreTab = () => {
       {/* List item CTA */}
       <TouchableOpacity
         style={styles.listItemButton}
-        onPress={() => {
-          Alert.alert(
-            'List a Pre-Loved Item',
-            'Submit your item photos, category, and asking price. Our team verifies carbon offset metrics and lists your item on the eco-marketplace.',
-            [
-              { text: 'Cancel', style: 'cancel' },
-              {
-                text: 'Submit Item via Email',
-                onPress: () => {
-                  const subject = encodeURIComponent('New Pre-Loved Item Submission - Kindred');
-                  const body = encodeURIComponent(
-                    'Item Title:\nCategory (Clothing/Electronics/Furniture/Books/Other):\nCondition (Like New/Good/Fair):\nAsking Price ($):\nEstimated CO2 Savings (kg):\nDescription:\n\n(Please attach clear item photos to this email)',
-                  );
-                  Linking.openURL(
-                    `mailto:marketplace@kindred.earth?subject=${subject}&body=${body}`,
-                  ).catch(() => {
-                    showToast(
-                      'Submission opened. Email details to marketplace@kindred.earth',
-                      'info',
-                    );
-                  });
-                },
-              },
-            ],
-          );
-        }}
+        accessibilityRole='button'
+        accessibilityLabel='List a Pre-Loved Item'
+        onPress={() => setListSheetOpen(true)}
       >
         <Plus size={20} color='#FFFFFF' weight='bold' style={styles.plusIcon} />
         <Text style={styles.listItemText}>List a Pre-Loved Item</Text>
       </TouchableOpacity>
+
+      <KindredBottomSheet
+        visible={Boolean(activeItem)}
+        onClose={() => setActiveItem(null)}
+        snapPoints={['54%']}
+      >
+        {activeItem && (
+          <View>
+            <Text style={styles.sheetTitle}>
+              {activeItem.emoji} {activeItem.title}
+            </Text>
+            <Text style={styles.sheetDesc}>{activeItem.description}</Text>
+            <View style={styles.sheetMetaCard}>
+              <Text style={styles.sheetMetaRow}>Condition: {activeItem.condition}</Text>
+              <Text style={styles.sheetMetaRow}>
+                Seller: {activeItem.seller} · {activeItem.location}
+              </Text>
+              <Text style={styles.sheetMetaRow}>
+                Price: ${activeItem.price} (was ${activeItem.originalPrice})
+              </Text>
+              <Text style={styles.sheetMetaHighlight}>
+                🌱 {activeItem.co2Saved} kg CO₂ saved vs buying new
+              </Text>
+            </View>
+            <View style={styles.sheetActions}>
+              <TouchableOpacity
+                style={styles.sheetPrimaryBtn}
+                accessibilityRole='button'
+                accessibilityLabel={`Buy ${activeItem.title} for $${activeItem.price}`}
+                onPress={() => handleBuyItem(activeItem)}
+              >
+                <Text style={styles.sheetPrimaryBtnText}>Buy — ${activeItem.price}</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.sheetSecondaryBtn}
+                accessibilityRole='button'
+                accessibilityLabel={`Contact seller ${activeItem.seller}`}
+                onPress={() => handleContactSeller(activeItem)}
+              >
+                <Text style={styles.sheetSecondaryBtnText}>Contact Seller</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        )}
+      </KindredBottomSheet>
+
+      <KindredBottomSheet
+        visible={listSheetOpen}
+        onClose={() => setListSheetOpen(false)}
+        snapPoints={['44%']}
+      >
+        <Text style={styles.sheetTitle}>List a Pre-Loved Item</Text>
+        <Text style={styles.sheetDesc}>
+          Submit your item photos, category, and asking price. Our team verifies carbon offset
+          metrics and lists your item on the eco-marketplace.
+        </Text>
+        <View style={styles.sheetActions}>
+          <TouchableOpacity
+            style={styles.sheetPrimaryBtn}
+            accessibilityRole='button'
+            accessibilityLabel='Submit item via email'
+            onPress={handleSubmitListingEmail}
+          >
+            <Text style={styles.sheetPrimaryBtnText}>Submit Item via Email</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={styles.sheetSecondaryBtn}
+            accessibilityRole='button'
+            accessibilityLabel='Cancel'
+            onPress={() => setListSheetOpen(false)}
+          >
+            <Text style={styles.sheetSecondaryBtnText}>Cancel</Text>
+          </TouchableOpacity>
+        </View>
+      </KindredBottomSheet>
     </View>
   );
 };
@@ -831,6 +889,64 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: '#fff',
     marginBottom: 12,
+  },
+  sheetTitle: {
+    fontSize: 20,
+    fontWeight: '800',
+    color: '#FFFFFF',
+    marginBottom: 8,
+  },
+  sheetDesc: {
+    fontSize: 14,
+    lineHeight: 20,
+    color: 'rgba(255,255,255,0.72)',
+    marginBottom: 16,
+  },
+  sheetMetaCard: {
+    backgroundColor: 'rgba(255,255,255,0.05)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.1)',
+    borderRadius: 14,
+    padding: 14,
+    gap: 6,
+    marginBottom: 18,
+  },
+  sheetMetaRow: {
+    fontSize: 13.5,
+    color: 'rgba(255,255,255,0.85)',
+  },
+  sheetMetaHighlight: {
+    fontSize: 13.5,
+    fontWeight: '700',
+    color: '#38EF7D',
+    marginTop: 2,
+  },
+  sheetActions: {
+    gap: 10,
+  },
+  sheetPrimaryBtn: {
+    backgroundColor: '#38EF7D',
+    paddingVertical: 14,
+    borderRadius: 14,
+    alignItems: 'center',
+  },
+  sheetPrimaryBtnText: {
+    color: '#061014',
+    fontSize: 15,
+    fontWeight: '800',
+  },
+  sheetSecondaryBtn: {
+    backgroundColor: 'rgba(255,255,255,0.07)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.14)',
+    paddingVertical: 13,
+    borderRadius: 14,
+    alignItems: 'center',
+  },
+  sheetSecondaryBtnText: {
+    color: '#FFFFFF',
+    fontSize: 14.5,
+    fontWeight: '700',
   },
 });
 

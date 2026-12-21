@@ -1,7 +1,9 @@
 'use client';
 
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useQueryState } from 'nuqs';
+import { useSavedItems } from '../lib/useSavedItems';
+import { BookmarkButton } from './BookmarkButton';
 
 export interface StayItem {
   id: string;
@@ -27,11 +29,14 @@ export function StaysExplorer({ stays }: { stays: StayItem[] }) {
   const [query, setQuery] = useQueryState('q', { defaultValue: '' });
   const [region, setRegion] = useQueryState('region', { defaultValue: 'All' });
   const [maxPrice, setMaxPrice] = useQueryState('maxPrice', { defaultValue: 'all' });
+  const [savedOnly, setSavedOnly] = useState(false);
+  const { count: savedCount, isSaved, toggle: toggleSaved } = useSavedItems('kindred-saved-stays');
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     const cap = maxPrice === 'all' ? Number.POSITIVE_INFINITY : Number(maxPrice);
     return stays.filter(stay => {
+      if (savedOnly && !isSaved(stay.id)) return false;
       if (region !== 'All' && stay.region !== region) return false;
       if (stay.price > cap) return false;
       if (!q) return true;
@@ -42,14 +47,15 @@ export function StaysExplorer({ stays }: { stays: StayItem[] }) {
         stay.type.toLowerCase().includes(q)
       );
     });
-  }, [stays, query, region, maxPrice]);
+  }, [stays, query, region, maxPrice, savedOnly, isSaved]);
 
-  const hasFilters = query.trim() !== '' || region !== 'All' || maxPrice !== 'all';
+  const hasFilters = query.trim() !== '' || region !== 'All' || maxPrice !== 'all' || savedOnly;
 
   const clearFilters = () => {
     setQuery('');
     setRegion('All');
     setMaxPrice('all');
+    setSavedOnly(false);
   };
 
   return (
@@ -96,6 +102,14 @@ export function StaysExplorer({ stays }: { stays: StayItem[] }) {
                 {p.label}
               </button>
             ))}
+            <button
+              type="button"
+              onClick={() => setSavedOnly(prev => !prev)}
+              aria-pressed={savedOnly}
+              className={`ui-chip${savedOnly ? ' ui-chip-active' : ''}`}
+            >
+              Saved ({savedCount})
+            </button>
           </div>
         </div>
       </div>
@@ -154,24 +168,31 @@ export function StaysExplorer({ stays }: { stays: StayItem[] }) {
               <div style={{ background: 'rgba(255,107,139,0.12)', color: '#FF9DB2', padding: '8px 11px', borderRadius: '10px', fontSize: '12px', fontWeight: 600, marginBottom: '16px' }}>
                 {stay.impact}
               </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
                 <div>
                   <span style={{ fontSize: '21px', fontWeight: 900, color: '#fff' }}>${stay.price}</span>
                   <span style={{ color: 'rgba(255,255,255,0.52)', fontSize: '12px' }}> / night</span>
                 </div>
-                <a
-                  href="kindred://stays"
-                  style={{
-                    background: '#38EF7D',
-                    color: '#0A0F1D',
-                    padding: '9px 16px',
-                    borderRadius: '10px',
-                    fontWeight: 800,
-                    fontSize: '12px',
-                  }}
-                >
-                  Book in App →
-                </a>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <BookmarkButton
+                    saved={isSaved(stay.id)}
+                    label={stay.name}
+                    onToggle={() => toggleSaved(stay.id)}
+                  />
+                  <a
+                    href="kindred://stays"
+                    style={{
+                      background: '#38EF7D',
+                      color: '#0A0F1D',
+                      padding: '9px 16px',
+                      borderRadius: '10px',
+                      fontWeight: 800,
+                      fontSize: '12px',
+                    }}
+                  >
+                    Book in App →
+                  </a>
+                </div>
               </div>
             </div>
           ))}
