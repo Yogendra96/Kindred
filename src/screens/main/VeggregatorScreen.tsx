@@ -238,6 +238,7 @@ export const VeggregatorScreen: React.FC = () => {
           <TouchableOpacity
             style={styles.backButton}
             onPress={() => navigation.goBack()}
+            accessibilityRole='button'
             accessibilityLabel='Go back'
             testID='veggregator-back-btn'
           >

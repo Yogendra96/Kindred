@@ -321,6 +321,7 @@ export const EthicalCardScreen: React.FC = () => {
           <TouchableOpacity
             style={styles.backButton}
             onPress={() => navigation.goBack()}
+            accessibilityRole='button'
             accessibilityLabel='Go back'
           >
             <ArrowLeft size={22} color='#fff' />

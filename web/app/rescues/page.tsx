@@ -4,6 +4,7 @@ import { fetchPublicFirestoreCollection } from '../../lib/firestorePublic';
 import { RescuesExplorer, type RescueBillItem, type SanctuaryItem } from '../../components/RescuesExplorer';
 import { Breadcrumbs } from '../../components/Breadcrumbs';
 import { ShareButton } from '../../components/ShareButton';
+import { MotionReveal } from '../../components/MotionPrimitives';
 
 export const dynamic = 'force-dynamic';
 
@@ -158,25 +159,24 @@ export default async function RescuesPage({
         </div>
       )}
 
-      <div style={{ textAlign: 'center', marginBottom: '40px' }}>
-        <span style={{
-          background: 'rgba(255, 107, 107, 0.15)',
-          color: '#FF6B6B',
-          fontSize: '12px',
-          fontWeight: '800',
-          padding: '4px 12px',
-          borderRadius: '12px',
-          border: '1px solid #FF6B6B',
-        }}>
-          100% DIRECT SANCTUARY SPONSORSHIP
-        </span>
-        <h1 style={{ fontSize: '40px', fontWeight: '900', marginTop: '12px', marginBottom: '8px' }}>
-          Animal Rescue Hub
-        </h1>
-        <p style={{ color: 'rgba(255,255,255,0.7)', fontSize: '16px' }}>
-          Every dollar directly feeds and provides veterinary care for rescued cows, sheep, pigs, and companions.
-        </p>
-      </div>
+      <MotionReveal>
+        <div className="page-hero">
+          <span
+            className="page-eyebrow"
+            style={{
+              background: 'rgba(255, 107, 107, 0.15)',
+              color: '#FF6B6B',
+              border: '1px solid #FF6B6B',
+            }}
+          >
+            100% DIRECT SANCTUARY SPONSORSHIP
+          </span>
+          <h1 className="page-title">Animal Rescue Hub</h1>
+          <p className="page-subtitle">
+            Every dollar directly feeds and provides veterinary care for rescued cows, sheep, pigs, and companions.
+          </p>
+        </div>
+      </MotionReveal>
 
       <div
         style={{

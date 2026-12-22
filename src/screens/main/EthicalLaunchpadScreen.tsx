@@ -200,6 +200,7 @@ export const EthicalLaunchpadScreen: React.FC = () => {
           <TouchableOpacity
             style={styles.backButton}
             onPress={() => navigation.goBack()}
+            accessibilityRole='button'
             accessibilityLabel='Go back'
             testID='launchpad-back-btn'
           >

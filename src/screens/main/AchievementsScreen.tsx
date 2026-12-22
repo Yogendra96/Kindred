@@ -6,7 +6,6 @@ import {
   StyleSheet,
   TouchableOpacity,
   Animated,
-  Alert,
   RefreshControl,
 } from 'react-native';
 import { useCarbon } from '../../hooks/useFirebaseData';
@@ -17,6 +16,7 @@ import type { Badge, Achievement, UserAchievementStats } from '../../services/Ac
 import achievementSystem from '../../services/AchievementSystem';
 import { SpaceBackground } from '../../components/common/SpaceBackground';
 import { GlassCard } from '../../components/common/GlassCard';
+import KindredBottomSheet from '../../components/ui/KindredBottomSheet';
 import Svg, {
   LinearGradient as SvgLinearGradient,
   Defs,
@@ -164,6 +164,9 @@ const AchievementsScreen = () => {
   const [activeTab, setActiveTab] = useState<'badges' | 'buddy' | 'store' | 'tournaments'>(
     'badges',
   );
+  const [redeemItem, setRedeemItem] = useState<StoreItem | null>(null);
+  const [redeemedDetailItem, setRedeemedDetailItem] = useState<StoreItem | null>(null);
+  const [sdgAdSheetOpen, setSdgAdSheetOpen] = useState(false);
 
   // Gamification Data State
   const [badges, setBadges] = useState<Badge[]>([]);
@@ -321,7 +324,7 @@ const AchievementsScreen = () => {
   const handleRedeemReward = async (item: StoreItem) => {
     if (purchasedRewardIds.includes(item.id)) {
       HapticFeedbackService.triggerSelection();
-      Alert.alert(item.title, `You already redeemed this item.\n\nDetails: ${item.details}`);
+      setRedeemedDetailItem(item);
       return;
     }
 
@@ -331,19 +334,19 @@ const AchievementsScreen = () => {
       return;
     }
 
-    Alert.alert('Confirm Redemption', `Redeem "${item.title}" for ${item.cost} points?`, [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Redeem',
-        onPress: async () => {
-          HapticFeedbackService.triggerSuccess();
-          const updatedPurchases = [...purchasedRewardIds, item.id];
-          setPurchasedRewardIds(updatedPurchases);
-          await AsyncStorage.setItem('purchased_reward_ids', JSON.stringify(updatedPurchases));
-          showToast(`🎉 Redeemed ${item.title}!`, 'success');
-        },
-      },
-    ]);
+    HapticFeedbackService.triggerSelection();
+    setRedeemItem(item);
+  };
+
+  const confirmRedeemReward = async () => {
+    if (!redeemItem) return;
+    const item = redeemItem;
+    setRedeemItem(null);
+    HapticFeedbackService.triggerSuccess();
+    const updatedPurchases = [...purchasedRewardIds, item.id];
+    setPurchasedRewardIds(updatedPurchases);
+    await AsyncStorage.setItem('purchased_reward_ids', JSON.stringify(updatedPurchases));
+    showToast(`🎉 Redeemed ${item.title}!`, 'success');
   };
 
   // Join Tournament handler
@@ -431,16 +434,12 @@ const AchievementsScreen = () => {
         </View>
         <TouchableOpacity
           style={achStyles.adCardBtn}
-          onPress={() =>
-            Alert.alert(
-              '🌍 Support SDG Causes',
-              'Watch a short ad and 100% of the revenue will be donated to the UN SDG cause of your choice. Completely optional.',
-              [
-                { text: 'Play Ad', style: 'default' },
-                { text: 'Maybe Later', style: 'cancel' },
-              ],
-            )
-          }
+          accessibilityRole='button'
+          accessibilityLabel='Play an optional ad to support SDG causes'
+          onPress={() => {
+            HapticFeedbackService.triggerSelection();
+            setSdgAdSheetOpen(true);
+          }}
           activeOpacity={0.8}
         >
           <Text style={achStyles.adCardBtnText}>▶ Play an Ad</Text>
@@ -819,6 +818,78 @@ const AchievementsScreen = () => {
         {activeTab === 'tournaments' && renderTournamentsTab()}
         <View style={styles.bottomSpacer} />
       </ScrollView>
+
+      <KindredBottomSheet
+        visible={Boolean(redeemItem)}
+        onClose={() => setRedeemItem(null)}
+        snapPoints={['42%']}
+      >
+        {redeemItem && (
+          <View style={achStyles.sheetWrap}>
+            <Text style={achStyles.sheetTitle}>Confirm Redemption</Text>
+            <Text style={achStyles.sheetBody}>
+              Redeem &ldquo;{redeemItem.title}&rdquo; for {redeemItem.cost} points?
+            </Text>
+            <TouchableOpacity
+              style={achStyles.adCardBtn}
+              accessibilityRole='button'
+              accessibilityLabel={`Confirm redeeming ${redeemItem.title}`}
+              onPress={confirmRedeemReward}
+            >
+              <Text style={achStyles.adCardBtnText}>Redeem for {redeemItem.cost} pts</Text>
+            </TouchableOpacity>
+          </View>
+        )}
+      </KindredBottomSheet>
+
+      <KindredBottomSheet
+        visible={Boolean(redeemedDetailItem)}
+        onClose={() => setRedeemedDetailItem(null)}
+        snapPoints={['40%']}
+      >
+        {redeemedDetailItem && (
+          <View style={achStyles.sheetWrap}>
+            <Text style={achStyles.sheetTitle}>{redeemedDetailItem.title}</Text>
+            <Text style={achStyles.sheetBody}>
+              You already redeemed this item.{'\n\n'}
+              {redeemedDetailItem.details}
+            </Text>
+            <TouchableOpacity
+              style={achStyles.adCardBtn}
+              accessibilityRole='button'
+              accessibilityLabel='Close'
+              onPress={() => setRedeemedDetailItem(null)}
+            >
+              <Text style={achStyles.adCardBtnText}>Done</Text>
+            </TouchableOpacity>
+          </View>
+        )}
+      </KindredBottomSheet>
+
+      <KindredBottomSheet
+        visible={sdgAdSheetOpen}
+        onClose={() => setSdgAdSheetOpen(false)}
+        snapPoints={['42%']}
+      >
+        <View style={achStyles.sheetWrap}>
+          <Text style={achStyles.sheetTitle}>Support SDG Causes</Text>
+          <Text style={achStyles.sheetBody}>
+            Watch a short optional ad and 100% of the revenue is donated to the UN Sustainable
+            Development Goal of your choice.
+          </Text>
+          <TouchableOpacity
+            style={achStyles.adCardBtn}
+            accessibilityRole='button'
+            accessibilityLabel='Close SDG ad prompt'
+            onPress={() => {
+              setSdgAdSheetOpen(false);
+              showToast('Thanks for supporting UN SDG causes!', 'success');
+            }}
+          >
+            <Text style={achStyles.adCardBtnText}>Play Ad</Text>
+          </TouchableOpacity>
+        </View>
+      </KindredBottomSheet>
     </SpaceBackground>
   );
 };
@@ -1258,6 +1329,20 @@ const achStyles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '800',
     color: '#0A0A0C',
+  },
+  sheetWrap: {
+    gap: 12,
+  },
+  sheetTitle: {
+    fontSize: 20,
+    fontWeight: '800',
+    color: '#FFFFFF',
+  },
+  sheetBody: {
+    fontSize: 14,
+    lineHeight: 20,
+    color: 'rgba(255,255,255,0.72)',
+    marginBottom: 4,
   },
 });
 

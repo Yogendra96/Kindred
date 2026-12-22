@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import React from 'react';
 import { AssuranceExplorer, type AssuranceClaim } from '../../components/AssuranceExplorer';
+import { MotionReveal } from '../../components/MotionPrimitives';
 
 export const metadata: Metadata = {
   title: 'Sanctuary Assurance — Decentralized Animal Emergency Health Pool',
@@ -57,59 +58,29 @@ const SAMPLE_CLAIMS: AssuranceClaim[] = [
 
 export default function SanctuaryAssurancePublicPage() {
   return (
-    <div style={{ maxWidth: '1100px', margin: '0 auto', padding: '40px 24px' }}>
-      <div style={{ textAlign: 'center', marginBottom: '40px' }}>
-        <span
-          style={{
-            background: 'rgba(56, 239, 125, 0.15)',
-            color: '#38EF7D',
-            fontSize: '12px',
-            fontWeight: '800',
-            padding: '4px 12px',
-            borderRadius: '12px',
-            border: '1px solid #38EF7D',
-          }}
-        >
-          ON-CHAIN SANCTUARY MUTUAL-AID POOL
-        </span>
-        <h1
-          style={{
-            fontSize: '40px',
-            fontWeight: '900',
-            marginTop: '16px',
-            marginBottom: '10px',
-            lineHeight: 1.15,
-          }}
-        >
-          Sanctuary Assurance Pool
-        </h1>
-        <p
-          style={{
-            color: 'rgba(255,255,255,0.7)',
-            fontSize: '17px',
-            maxWidth: '680px',
-            margin: '0 auto 24px',
-          }}
-        >
-          Farm sanctuaries operate on razor-thin budgets. When a rescued cow, horse, or pig faces emergency surgical colic or a broken limb, our community emergency pool disburses directly to the veterinary hospital ledger within 2.4 hours.
-        </p>
+    <div className="page-shell">
+      <MotionReveal>
+        <div className="page-hero">
+          <span
+            className="page-eyebrow"
+            style={{
+              background: 'rgba(56, 239, 125, 0.15)',
+              color: '#38EF7D',
+              border: '1px solid #38EF7D',
+            }}
+          >
+            ON-CHAIN SANCTUARY MUTUAL-AID POOL
+          </span>
+          <h1 className="page-title">Sanctuary Assurance Pool</h1>
+          <p className="page-subtitle" style={{ marginBottom: '24px' }}>
+            Farm sanctuaries operate on razor-thin budgets. When a rescued cow, horse, or pig faces emergency surgical colic or a broken limb, our community emergency pool disburses directly to the veterinary hospital ledger within 2.4 hours.
+          </p>
 
-        <a
-          href="kindred://assurance"
-          style={{
-            display: 'inline-block',
-            background: '#38EF7D',
-            color: '#0A0F1D',
-            padding: '12px 28px',
-            borderRadius: '24px',
-            fontWeight: '800',
-            fontSize: '15px',
-            textDecoration: 'none',
-          }}
-        >
-          Back the Pool in Kindred App 🛡️
-        </a>
-      </div>
+          <a href="kindred://assurance" className="cta-emerald">
+            Back the Pool in Kindred App
+          </a>
+        </div>
+      </MotionReveal>
 
       {/* Global Pool Reserves Banner */}
       <div
