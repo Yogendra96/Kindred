@@ -38,6 +38,11 @@
 # Keep React Native Async Storage
 -keep class com.reactnativecommunity.asyncstorage.** { *; }
 
+# Keep MMKV & KeyboardController native modules
+-keep class com.mrousavy.mmkv.** { *; }
+-keep class com.tencent.mmkv.** { *; }
+-keep class com.reactnativekeyboardcontroller.** { *; }
+
 # Keep important React and React Native classes
 -keep class com.facebook.react.bridge.** { *; }
 -keep class com.facebook.react.uimanager.** { *; }

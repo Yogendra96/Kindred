@@ -1,7 +1,10 @@
 import type { Metadata } from 'next';
 import React from 'react';
 import { fetchPublicFirestoreCollection } from '../../lib/firestorePublic';
-import { RescueSponsorButton } from '../../components/RescueSponsorButton';
+import { RescuesExplorer, type RescueBillItem, type SanctuaryItem } from '../../components/RescuesExplorer';
+import { Breadcrumbs } from '../../components/Breadcrumbs';
+import { ShareButton } from '../../components/ShareButton';
+import { MotionReveal } from '../../components/MotionPrimitives';
 
 export const dynamic = 'force-dynamic';
 
@@ -11,20 +14,7 @@ export const metadata: Metadata = {
     'Direct transparent micro-donations to verified farm animal sanctuaries: Catskill, Woodstock, Peepal Farm, and Dean Farm Trust. Sponsor meals and veterinary bills.',
 };
 
-interface RescueBillDoc {
-  id: string;
-  animalName: string;
-  speciesEmoji: string;
-  sanctuaryName: string;
-  sanctuaryLocation: string;
-  sanctuaryFlag: string;
-  billTitle: string;
-  billCategory: string;
-  totalBillAmount: number;
-  story: string;
-  urgentLevel: string;
-  fundedPercent: number;
-}
+type RescueBillDoc = RescueBillItem;
 
 const STARTER_BILLS: RescueBillDoc[] = [
   {
@@ -74,7 +64,7 @@ const STARTER_BILLS: RescueBillDoc[] = [
   },
 ];
 
-const RESCUES = [
+const RESCUES: SanctuaryItem[] = [
   {
     id: 'shelter-catskill',
     name: 'Catskill Animal Sanctuary',
@@ -130,6 +120,14 @@ export default async function RescuesPage({
 
   return (
     <div style={{ maxWidth: '1100px', margin: '0 auto', padding: '40px 24px' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '12px' }}>
+        <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Animal Rescues' }]} />
+        <ShareButton
+          title="Kindred Animal Rescue Hub"
+          text="Sponsor verified farm animal sanctuary meals and emergency vet bills."
+          path="/rescues"
+        />
+      </div>
       {query?.status === 'success' && (
         <div
           style={{
@@ -161,25 +159,24 @@ export default async function RescuesPage({
         </div>
       )}
 
-      <div style={{ textAlign: 'center', marginBottom: '40px' }}>
-        <span style={{
-          background: 'rgba(255, 107, 107, 0.15)',
-          color: '#FF6B6B',
-          fontSize: '12px',
-          fontWeight: '800',
-          padding: '4px 12px',
-          borderRadius: '12px',
-          border: '1px solid #FF6B6B',
-        }}>
-          100% DIRECT SANCTUARY SPONSORSHIP
-        </span>
-        <h1 style={{ fontSize: '40px', fontWeight: '900', marginTop: '12px', marginBottom: '8px' }}>
-          Animal Rescue Hub
-        </h1>
-        <p style={{ color: 'rgba(255,255,255,0.7)', fontSize: '16px' }}>
-          Every dollar directly feeds and provides veterinary care for rescued cows, sheep, pigs, and companions.
-        </p>
-      </div>
+      <MotionReveal>
+        <div className="page-hero">
+          <span
+            className="page-eyebrow"
+            style={{
+              background: 'rgba(255, 107, 107, 0.15)',
+              color: '#FF6B6B',
+              border: '1px solid #FF6B6B',
+            }}
+          >
+            100% DIRECT SANCTUARY SPONSORSHIP
+          </span>
+          <h1 className="page-title">Animal Rescue Hub</h1>
+          <p className="page-subtitle">
+            Every dollar directly feeds and provides veterinary care for rescued cows, sheep, pigs, and companions.
+          </p>
+        </div>
+      </MotionReveal>
 
       <div
         style={{
@@ -232,134 +229,7 @@ export default async function RescuesPage({
         </a>
       </div>
 
-      <h2 style={{ fontSize: '22px', fontWeight: '800', marginBottom: '16px', color: '#fff' }}>
-        🚨 Active Animal Medical &amp; Nutrition Bills
-      </h2>
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
-          gap: '20px',
-          marginBottom: '48px',
-        }}
-      >
-        {billsToDisplay.map(bill => (
-          <div
-            key={bill.id}
-            style={{
-              background: 'rgba(255,255,255,0.04)',
-              border: '1px solid rgba(255,107,139,0.22)',
-              borderRadius: '18px',
-              padding: '24px',
-              display: 'flex',
-              flexDirection: 'column',
-            }}
-          >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
-              <span style={{ fontSize: '36px' }}>{bill.speciesEmoji}</span>
-              <span
-                style={{
-                  background: 'rgba(255,107,139,0.18)',
-                  color: '#FF6B8B',
-                  fontSize: '11px',
-                  fontWeight: '800',
-                  padding: '4px 10px',
-                  borderRadius: '10px',
-                }}
-              >
-                {bill.urgentLevel} · {bill.billCategory}
-              </span>
-            </div>
-            <h3 style={{ fontSize: '20px', fontWeight: '800', color: '#fff', marginBottom: '4px' }}>
-              {bill.animalName} — {bill.billTitle}
-            </h3>
-            <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.6)', marginBottom: '10px' }}>
-              {bill.sanctuaryFlag} {bill.sanctuaryName} · {bill.sanctuaryLocation}
-            </p>
-            <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.75)', lineHeight: 1.5, flex: 1, marginBottom: '14px' }}>
-              {bill.story}
-            </p>
-            <div style={{ marginBottom: '16px' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', marginBottom: '5px', color: '#8E8E93' }}>
-                <span>Funded</span>
-                <span style={{ color: '#38EF7D', fontWeight: '800' }}>{Math.min(100, Number(bill.fundedPercent || 0))}%</span>
-              </div>
-              <div style={{ height: '6px', background: 'rgba(255,255,255,0.1)', borderRadius: '4px', overflow: 'hidden' }}>
-                <div
-                  style={{
-                    width: `${Math.min(100, Number(bill.fundedPercent || 0))}%`,
-                    height: '100%',
-                    background: '#38EF7D',
-                  }}
-                />
-              </div>
-            </div>
-            <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '12px' }}>
-              <div style={{ whiteSpace: 'nowrap' }}>
-                <span style={{ fontSize: '11px', color: 'rgba(255,255,255,0.5)' }}>Bill Amount: </span>
-                <span style={{ fontSize: '18px', fontWeight: '900', color: '#38EF7D' }}>
-                  ${Number(bill.totalBillAmount).toFixed(2).replace(/\.00$/, '')}
-                </span>
-              </div>
-              <RescueSponsorButton
-                billId={bill.id}
-                title={`${bill.animalName}: ${bill.billTitle}`}
-                sanctuaryName={bill.sanctuaryName}
-                amountUsd={Number(bill.totalBillAmount)}
-                accentColor="#FF6B8B"
-                textColor="#fff"
-              />
-            </div>
-          </div>
-        ))}
-      </div>
-
-      <h2 style={{ fontSize: '22px', fontWeight: '800', marginBottom: '16px', color: '#fff' }}>
-        🏡 Verified Partner Sanctuaries
-      </h2>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(360px, 100%), 1fr))', gap: '20px' }}>
-        {RESCUES.map(rescue => (
-          <div
-            key={rescue.id}
-            style={{
-              background: 'rgba(255,255,255,0.04)',
-              border: '1px solid rgba(255,255,255,0.08)',
-              borderRadius: '16px',
-              padding: '24px',
-              display: 'flex',
-              flexDirection: 'column',
-            }}
-          >
-            <div style={{ fontSize: '40px', marginBottom: '12px' }}>{rescue.emoji}</div>
-            <span style={{ color: 'rgba(255,255,255,0.6)', fontSize: '12px', marginBottom: '4px' }}>
-              📍 {rescue.location}
-            </span>
-            <h3 style={{ fontSize: '18px', fontWeight: '800', marginBottom: '6px', color: '#fff' }}>
-              {rescue.name}
-            </h3>
-            <p style={{ color: 'rgba(255,255,255,0.65)', fontSize: '13px', lineHeight: '1.4', marginBottom: '14px', flex: '1' }}>
-              {rescue.tagline}
-            </p>
-            <div style={{ background: 'rgba(255,255,255,0.06)', padding: '10px', borderRadius: '10px', marginBottom: '16px', fontSize: '12px' }}>
-              <span style={{ color: '#F2C94C', fontWeight: '700' }}>🚨 Urgent Need: </span>
-              <span style={{ color: 'rgba(255,255,255,0.8)' }}>{rescue.urgentNeed}</span>
-            </div>
-            <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '12px' }}>
-              <div style={{ whiteSpace: 'nowrap' }}>
-                <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.5)' }}>Sponsor Meal: </span>
-                <span style={{ fontSize: '18px', fontWeight: '900', color: '#38EF7D' }}>${rescue.mealCost}</span>
-              </div>
-              <RescueSponsorButton
-                billId={rescue.id}
-                title={`Meal Support — ${rescue.name}`}
-                sanctuaryName={rescue.name}
-                amountUsd={rescue.mealCost}
-                label={`Donate $${rescue.mealCost} →`}
-              />
-            </div>
-          </div>
-        ))}
-      </div>
+      <RescuesExplorer bills={billsToDisplay} sanctuaries={RESCUES} />
     </div>
   );
 }

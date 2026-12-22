@@ -181,6 +181,7 @@ export const VeganStaysScreen: React.FC = () => {
           <TouchableOpacity
             style={styles.backButton}
             onPress={() => navigation.goBack()}
+            accessibilityRole='button'
             accessibilityLabel='Go back'
             testID='vegan-stays-back-btn'
           >

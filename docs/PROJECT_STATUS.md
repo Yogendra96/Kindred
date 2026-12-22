@@ -1,140 +1,99 @@
 # Kindred Project Status
 
-**Last Updated:** October 17, 2026  
-**Build Status:** ✅ TypeScript clean, ESLint clean (0 errors), 16/16 Jest suites passing (252/252),
-6/6 Firestore Rules suites passing (22/22) — 274 total tests passing  
-**Package Manager:** bun / npm  
-**Git Branch:** `feature/react-native-082-new-architecture` (Synced to remote)
+**Last Updated:** December 11, 2026  
+**Build Status:** ✅ Mobile `tsc --noEmit` & `eslint src --quiet` clean, **32/32 Jest suites passing
+(350/350 tests)**, Web `tsc --noEmit` & Next.js 15 `next build` clean (`26/26` routes), iOS
+Simulator (`xcodebuild`) & Android (`./gradlew assembleDebug`) verified green  
+**Active Branches:** `main` (Web Portal & responsive upgrades) · `feature/native-mobile-upgrades`
+(MMKV, FlashList, BottomSheet, KeyboardController ready for PR/merge)
 
 ---
 
 ## Executive Summary
 
-Kindred is a React Native carbon footprint tracking app with real-time social features, AI Vision
-scanning, fraud prevention, instant UPI cash transfers (Cashfree), global & Indian digital vouchers
-(Xoxoday Plum), and ad-based earn/donate mechanics. All core features are delivered,
-security-hardened, and tested with 100% clean builds.
+Kindred is a **dual-stack React Native + Next.js 15 ecosystem**:
+
+- **Mobile Super-App (`src/`):** Built on React Native `0.81.4` (New Architecture / Fabric + Hermes)
+  and Expo SDK `55.0.14`, combining carbon tracking, AI Vision scanning, Wallet & Payout flows, and
+  10+ cruelty-free lifestyle modules (`VeganJobs`, `Veggregator`, `VeganStays`, `RescueSwipe`,
+  `VeganTravel`, `VeganMeet`, `EthicalLaunchpad`, `EthicalCard`, `CrossedPaths`,
+  `SanctuaryAssurance`). Now backed by synchronous **MMKV** Zustand persistence, **`FlashList`**
+  virtualized feeds, **`@gorhom/bottom-sheet`** modals, **`react-native-keyboard-controller`**, and
+  reactive `useWindowDimensions()` responsive layouts (`useResponsiveLayout`).
+- **Companion Web Portal (`web/`):** Built with Next.js 15 App Router, Tailwind CSS v4, Phosphor
+  Duotone SSR icons, `motion` animations, `nuqs` URL-synced filtering, PWA manifest/icon, dynamic
+  `next/og` OpenGraph cards, live Firestore REST + Stripe Checkout integrations (`/rescues`,
+  `/u/[username]`), Playwright responsive specs, and off-localhost Vercel Analytics & Speed
+  Insights.
 
 ---
 
-## What's Working (Confirmed Running)
+## Verified Build & Runtime Matrix
 
-| Feature                      | Status  | Notes                                                                        |
-| ---------------------------- | ------- | ---------------------------------------------------------------------------- |
-| App launch & navigation      | ✅ Live | All tabs + stack screens verified on iOS simulator & Android                 |
-| Home Screen                  | ✅ Live | Carbon footprint card, SDG badges, ESG score, weekly trend                   |
-| Social Screen                | ✅ Live | Real-time feed, leaderboards, corporate ranking                              |
-| AI Vision Camera             | ✅ Live | SmartCameraCapture with mock ML fallback                                     |
-| Map Screen                   | ✅ Live | Eco-location markers                                                         |
-| Marketplace                  | ✅ Live | Thrift store + carbon offset projects                                        |
-| Achievements                 | ✅ Live | Badge gallery + points display                                               |
-| Profile                      | ✅ Live | Stats, badges, settings                                                      |
-| Analytics Dashboard          | ✅ Live | Weekly chart, category breakdown, goals, predictions                         |
-| Corporate Matching           | ✅ Live | Employer-sponsored carbon matching + domain verification                     |
-| Instant UPI Payouts          | ✅ Live | Cashfree Payouts integration for instant 24/7 bank & UPI transfers           |
-| Digital Vouchers             | ✅ Live | Xoxoday Plum (Giift) vouchers (Amazon Pay, Flipkart, Swiggy, Visa)           |
-| Fraud Prevention             | ✅ Live | AppCheck + per-operation scoped rate limiting                                |
-| Ad Earn/Donate               | ✅ Live | AdMob rewarded videos with server-side verification + App IDs linked         |
-| Corporate Email Verification | ✅ Live | Work email domain verification flow with SendGrid OTP delivery               |
-| Cloud Functions              | ✅ Live | 7 type-safe functions in `/functions` (0 `@ts-nocheck`, 0 build errors)      |
-| Firestore Security Rules     | ✅ Live | Production-hardened: client transaction writes disabled, wallet locked       |
-| Rules Unit Testing           | ✅ Live | 22 automated tests via Firebase emulator verifying zero tampering            |
-| Store Release Readiness      | ✅ Live | iOS Info.plist, Apple PrivacyInfo.xcprivacy, AndroidManifest permissions     |
-| GitHub Actions CI Pipeline   | ✅ Live | Ubuntu Linux PR validation (TypeScript, ESLint, 274 tests) in <2 min         |
-| Fastlane Release Automation  | ✅ Live | Local one-command deployments (`fastlane ios beta`, `fastlane android beta`) |
-| PostHog Action Telemetry     | ✅ Live | Touch autocapture, React Navigation tracking, user journeys, session replay  |
-| Sentry Crash Monitoring      | ✅ Live | JS/Native crash symbolication + 1-click deep link to PostHog session replay  |
+| Target / Suite                                                | Status     | Latest Verified Result                                                                        |
+| ------------------------------------------------------------- | ---------- | --------------------------------------------------------------------------------------------- |
+| Mobile TypeScript (`npm run typecheck`)                       | ✅ Passing | `tsc --noEmit` — 0 errors                                                                     |
+| Mobile ESLint (`npx eslint src --quiet`)                      | ✅ Passing | 0 errors                                                                                      |
+| Mobile Unit & Integration (`npm test`)                        | ✅ Passing | **32/32 suites, 350/350 tests** (incl. `mmkvStorage.test.ts`)                                 |
+| iOS Native Build (`xcodebuild` Debug)                         | ✅ Passing | `BUILD SUCCEEDED`, 171 Pods, booted & verified on `iPhone 18 Pro`                             |
+| Android Native Build (`./gradlew assembleDebug`)              | ✅ Passing | `BUILD SUCCESSFUL in 6m 32s` (NDK 27.1 + Kotlin 2.1.10)                                       |
+| Web TypeScript & Production Build (`web/`)                    | ✅ Passing | `tsc --noEmit` + `next build` (`26/26` routes)                                                |
+| Live Browser QA (`web/` at `1280x900`, `768x1024`, `390x844`) | ✅ Passing | `HTTP 200`, `0` console/404 errors, `0` horizontal overflow, live `nuqs` + OG routes verified |
 
 ---
 
 ## Current Stack
 
-| Package                        | Version | Purpose                                                    |
-| ------------------------------ | ------- | ---------------------------------------------------------- |
-| react-native                   | 0.81.6  | Core framework                                             |
-| TypeScript                     | 5.7.3   | Type checking & language tooling                           |
-| zustand                        | 5.0.15  | Local UI / preferences state                               |
-| posthog-react-native           | 4.81.2  | User action telemetry, autocapture, session replay         |
-| @sentry/react-native           | 8.7.0   | Crash reporting, symbolication, release health             |
-| @react-native-firebase/*       | 25.1.0  | Auth, Firestore, Functions, AppCheck, Analytics, Messaging |
-| @tanstack/react-query          | 5.90.21 | Server state + caching                                     |
-| @tensorflow/tfjs               | 4.22.0  | On-device ML                                               |
-| react-native-google-mobile-ads | 16.5.0  | Rewarded ads with server verification                      |
-| Prettier                       | 3.9.9   | Code formatting                                            |
-| ESLint                         | 8.57.1  | Static analysis (Flat config, 0 errors)                    |
+### Mobile (`package.json`)
 
-**State management approach:**
+| Package                                         | Version                | Purpose                                                                                            |
+| ----------------------------------------------- | ---------------------- | -------------------------------------------------------------------------------------------------- |
+| `react-native` / `react`                        | `^0.81.4` / `19.1.4`   | Core New Architecture runtime (Fabric + Hermes)                                                    |
+| `expo`                                          | `^55.0.14`             | Expo SDK 55 autolinking & modules (with `patches/expo+55.0.14.patch`)                              |
+| `react-native-mmkv`                             | `^3.3.3`               | Synchronous JSI persistence for Zustand (`src/storage/mmkvStorage.ts`)                             |
+| `@shopify/flash-list`                           | `^2.0.2`               | Recycled list rendering (`MarketplaceScreen`, `LearningCenterScreen`, `SocialScreen`)              |
+| `@gorhom/bottom-sheet`                          | `^5.2.14`              | Native gesture modal sheets (`src/components/ui/KindredBottomSheet.tsx`)                           |
+| `react-native-keyboard-controller`              | `^1.20.7`              | Consistent iOS/Android keyboard handling (`patches/react-native-keyboard-controller+1.20.7.patch`) |
+| `zustand` / `@tanstack/react-query`             | `^5.0.14` / `^5.90.21` | Local persisted state + API query cache                                                            |
+| `@react-native-firebase/*`                      | `^25.1.0`              | Auth, Firestore, Functions, AppCheck, Analytics, Crashlytics, Messaging, Perf                      |
+| `@shopify/react-native-skia` / `moti`           | `^2.6.6` / `^0.30.0`   | GPU spatial visuals, progress gauges & spring transitions                                          |
+| `posthog-react-native` / `@sentry/react-native` | `^4.81.2` / `^8.2.0`   | Telemetry, session replay & crash monitoring                                                       |
 
-- **Server state:** Firebase `onSnapshot` hooks (real-time Firestore listeners via
-  `useFirebaseData.ts`)
-- **Local/preferences state:** Zustand 5 (`useAppStore.ts`)
-- **Redux:** Fully removed — zero Redux packages remain in the project
+### Companion Web Portal (`web/package.json`)
 
-**Code quality:**
-
-- ESLint: Passing cleanly with 0 errors (`npm run lint`)
-- TypeScript: Passing cleanly with 0 errors (`npx tsc --noEmit`)
-- Cloud Functions: 100% typed, 0 errors (`npm run build` in `functions/`)
-- Pre-commit & Pre-push: Fully operational without `--no-verify`
-
----
-
-## Test Coverage
-
-| Suite                           | Tests                | Status                       |
-| ------------------------------- | -------------------- | ---------------------------- |
-| Unit & Integration Tests        | 263 tests, 17 suites | ✅ 100% passing              |
-| Firestore Rules & Cascade Tests | 23 tests, 7 suites   | ✅ 100% passing (emulator)   |
-| Maestro iOS E2E Flow            | Path B user flow     | ✅ 100% passing on iPhone 17 |
+| Package                                        | Version               | Purpose                                                                           |
+| ---------------------------------------------- | --------------------- | --------------------------------------------------------------------------------- |
+| `next` / `react`                               | `^15.1.0` / `^19.0.0` | App Router SSR/SSG + `next/og` `ImageResponse` cards                              |
+| `tailwindcss` / `@tailwindcss/postcss`         | `^4.3.5`              | CSS-first Tailwind v4 spatial design tokens & glass cards (`web/app/globals.css`) |
+| `@phosphor-icons/react`                        | `^2.1.10`             | SSR-safe crisp Duotone icon components (`web/components/KindredIcons.tsx`)        |
+| `motion`                                       | `^15.0.2`             | Spring reveal animations gated by `MotionConfig reducedMotion="user"`             |
+| `nuqs`                                         | `^2.10.3`             | Shareable URL query-param state (`JobsExplorer`, `VeggregatorExplorer`)           |
+| `@vercel/analytics` / `@vercel/speed-insights` | `^2.0.1` / `^2.1.1`   | Production web vitals & analytics (off on `localhost`)                            |
+| `@playwright/test`                             | `^1.66.0`             | Multi-viewport responsive E2E tests (`web/tests/responsive.spec.ts`)              |
 
 ---
 
-## Key Features Delivered
+## State Management & Storage Architecture
 
-- **AdMob EU User Consent (UMP)** — Automated TCF v2.2 consent gathering and in-app Ad Privacy
-  Preferences management
-- **Age Gating & Mandatory Terms/Privacy** — Registration consent checkbox enforcing 13+ age
-  requirement (COPPA/GDPR Art. 8)
-- **India DPDP Act Grievance Redressal** — Statutory Grievance Officer contact integration
-  (`grievance@kindred.earth`)
-- **Metric/Imperial Unit Formatting** — Clean conversion between kg ↔ lbs and km ↔ mi bound to user
-  preferences
-- **Android Store Safety** — Pruned unnecessary `ACCESS_BACKGROUND_LOCATION` and legacy service
-  stubs from `AndroidManifest.xml`
-- **Account Deletion & Data Cascade** — Complete GDPR Art. 17 & Apple 5.1.1(v) cascade erasure via
-  Cloud Function & Auth trigger
-- **Apple Privacy Manifest (`PrivacyInfo.xcprivacy`)** — Full declarations of collected data types,
-  tracking domains, and accessed APIs
-- **Telemetry Opt-Out Gating** — User preference controls suppressing PostHog capture and Sentry
-  user action breadcrumbs
-- **Cashfree UPI Instant Payouts** — Direct 24/7 withdrawals to any UPI ID (`username@bank`) in
-  India
-- **Xoxoday Plum Rewards** — Instant digital vouchers for Amazon India, Flipkart, Swiggy, and Global
-  Prepaid Visa
-- **Atomic Balance Safety** — In-flight balance deduction and transactional rollback eliminates
-  double-spending
-- **Hardened Security Rules** — Server-authoritative wallet balance, corporate verification, and
-  locked transaction collection
-- **Corporate Matching** — Employer-sponsored carbon offset matching program with SendGrid OTP
-  verification
-- **Ad Earn/Donate** — AdMob rewarded video ads with server-side verification and native App ID
-  configuration
-- **Offline queue** — FIFO action queue, drain on reconnect, background sync
-- **Real-time Social Dashboard** — Live activity feed and corporate leaderboard
-- **AI Vision for Waste Categorization** — TensorFlow.js with mock fallback
-- **Verified Carbon Marketplace** — Offset projects with Verra/Gold Standard registry IDs
-- **PostHog & Sentry Unified Observability** — Automatic touch/click telemetry, screen view
-  analytics, and native error monitoring with cross-linked session replays
+- **Server State:** Firebase `onSnapshot` hooks (`useFirebaseData.ts`) and TanStack Query
+  (`useQueries.ts`)
+- **Local / Persisted State:** Zustand 5 (`useAppStore.ts`) persisted via `kindredMmkvStorage`
+  (`react-native-mmkv`) with a one-time automatic migration path from legacy `AsyncStorage` keys and
+  a memory fallback when JSI is unavailable
+- **Cloud Functions (`functions/`):** Verified server-authoritative transaction, payout, account
+  deletion (`accountDeletion.ts`), rate limiting (`rateLimit.ts`), and Stripe rescue checkout
+  (`stripeRescues.ts`) modules
+- **Security & Compliance:** Hardened Firestore Rules (emulator-tested), AdMob UMP consent,
+  age-gated registration, India DPDP grievance integration, `PrivacyInfo.xcprivacy` Apple Privacy
+  Manifest, and telemetry opt-out gating
 
 ---
 
-## Code Metrics
+## Pending Native Follow-Ups (Deferred Deliberately)
 
-```
-TypeScript files: ~161
-Services: ~56 implementations
-Components: 45+ UI components
-Custom hooks: 15+
-Test suites: 22 suites (274 total tests passing)
-Docs: ~28 markdown files
-```
+- **`@invertase/react-native-apple-authentication`:** Deferred until paid Apple Developer Team ID,
+  `com.apple.developer.applesignin` entitlements (`ios/` currently has no `.entitlements` files),
+  and Firebase Apple provider are configured for App Store submission.
+- **`expo-local-authentication` / `expo-image` / `lottie-react-native`:** Optional future additions
+  if real Face ID/Touch ID biometric prompts (`BiometricAuthenticationService.ts`) or remote
+  photo-heavy feeds are introduced.

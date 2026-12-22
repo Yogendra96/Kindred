@@ -22,24 +22,32 @@ import Animated, {
 } from 'react-native-reanimated';
 import { colors, spacing, radii, typography } from '../../constants/theme';
 
+export interface ToastAction {
+  label: string;
+  onPress: () => void;
+}
+
 export interface ErrorToastProps {
   message: string;
   type?: 'error' | 'success' | 'info' | 'warning';
   recoverable?: boolean;
   onRetry?: () => void;
+  action?: ToastAction;
   onDismiss?: () => void;
   autoDismissMs?: number; // 0 = don't auto-dismiss
 }
 
 /**
  * Animated bottom toast for displaying API and Network errors, or successes/info.
- * Includes a mandatory "Retry" button if the error is declared recoverable.
+ * Includes a mandatory "Retry" button if the error is declared recoverable,
+ * or an optional action button (e.g., "Undo").
  */
 export const ErrorToast: React.FC<ErrorToastProps> = ({
   message,
   type = 'error',
   recoverable = false,
   onRetry,
+  action,
   onDismiss,
   autoDismissMs = 6000,
 }) => {
@@ -88,18 +96,44 @@ export const ErrorToast: React.FC<ErrorToastProps> = ({
   };
 
   return (
-    <Animated.View style={[styles.container, animatedStyle]}>
+    <Animated.View
+      style={[styles.container, animatedStyle]}
+      accessibilityRole='alert'
+      accessibilityLiveRegion='polite'
+    >
       <Text style={styles.icon}>{getIcon()}</Text>
       <Text style={styles.message} numberOfLines={2}>
         {message}
       </Text>
 
       {recoverable && onRetry && type === 'error' ? (
-        <TouchableOpacity style={styles.retryButton} onPress={onRetry}>
+        <TouchableOpacity
+          style={styles.retryButton}
+          onPress={onRetry}
+          accessibilityRole='button'
+          accessibilityLabel='Retry'
+        >
           <Text style={styles.retryText}>Retry</Text>
         </TouchableOpacity>
+      ) : action ? (
+        <TouchableOpacity
+          style={styles.actionButton}
+          accessibilityRole='button'
+          accessibilityLabel={action.label}
+          onPress={() => {
+            action.onPress();
+            onDismiss?.();
+          }}
+        >
+          <Text style={styles.actionText}>{action.label}</Text>
+        </TouchableOpacity>
       ) : onDismiss ? (
-        <TouchableOpacity style={styles.dismissButton} onPress={onDismiss}>
+        <TouchableOpacity
+          style={styles.dismissButton}
+          onPress={onDismiss}
+          accessibilityRole='button'
+          accessibilityLabel='Dismiss'
+        >
           <Text style={styles.dismissText}>Dismiss</Text>
         </TouchableOpacity>
       ) : null}
@@ -143,6 +177,19 @@ const styles = StyleSheet.create({
   },
   retryText: {
     color: colors.textOnDark,
+    fontSize: typography.base,
+    fontWeight: typography.bold,
+  },
+  actionButton: {
+    backgroundColor: 'rgba(56, 239, 125, 0.16)',
+    borderWidth: 1,
+    borderColor: 'rgba(56, 239, 125, 0.45)',
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xs,
+    borderRadius: radii.md,
+  },
+  actionText: {
+    color: '#38EF7D',
     fontSize: typography.base,
     fontWeight: typography.bold,
   },

@@ -2,7 +2,9 @@
 
 ## System Architecture Overview
 
-Kindred follows a **Service-Oriented Architecture (SOA)** with **Zustand + Firebase onSnapshot hooks for state management** and **Firebase-powered backend services**. The application is built using modern React Native patterns with TypeScript for type safety and comprehensive testing coverage.
+Kindred follows a **Service-Oriented Architecture (SOA)** with **Zustand + Firebase onSnapshot hooks
+for state management** and **Firebase-powered backend services**. The application is built using
+modern React Native patterns with TypeScript for type safety and comprehensive testing coverage.
 
 ## High-Level Architecture Diagram
 
@@ -134,9 +136,9 @@ State management is split into three distinct layers, each handling a specific d
 
 ```mermaid
 graph TD
-  subgraph "Local UI State (Zustand)"
+  subgraph "Local UI State (Zustand + MMKV)"
     APP_STORE[useAppStore] --> THEME["theme, notifications, consent"]
-    APP_STORE --> PERSIST[Persisted to AsyncStorage]
+    APP_STORE --> PERSIST["Persisted to MMKV<br/>(src/storage/mmkvStorage.ts<br/>+ legacy AsyncStorage migration)"]
     APP_STORE --> COMPONENTS[React Components<br/>via direct hook call]
   end
 
@@ -169,11 +171,26 @@ graph TD
 
 **Key design decisions:**
 
-- **Zustand (`useAppStore`)** handles local-only UI concerns: theme preferences, notification settings, consent flags. These have no server equivalent and are persisted to `AsyncStorage` via `zustand/middleware/persist`.
-- **Firebase onSnapshot hooks** (`useWallet`, `useCarbon`, `useSDG`, `useCorporate`) subscribe to Firestore documents in real time. They return plain React state -- no global store needed. The components that call them get live updates automatically.
-- **TanStack Query** manages API calls with built-in caching, background refetching, and optimistic updates. Stale times vary by data type: carbon data refreshes every 5 minutes, leaderboard every 2 minutes.
-- **Firebase Cloud Functions** own the authoritative business logic -- wallet aggregation, activity scoring, email verification, gift card redemption, and ad reward verification. The client never writes directly to business-critical collections.
-- **No Provider wrapper needed.** Zustand stores and Firebase hooks are accessed directly from any component via hook calls, eliminating the need for a wrapping Provider.
+- **Zustand (`useAppStore`)** handles local-only UI concerns: theme preferences, notification
+  settings, unit/language choices, consent flags, and daily logs. State persists synchronously to
+  `react-native-mmkv` via `src/storage/mmkvStorage.ts`, with a one-time legacy `AsyncStorage`
+  migration and in-memory fallback when JSI is unavailable.
+- **Responsive Layout & Interactive Primitives:** Screens adapt dynamically to orientation/screen
+  changes via `src/hooks/useResponsiveLayout.ts` (`useWindowDimensions()`), `@shopify/flash-list`
+  powers high-throughput feeds, `react-native-keyboard-controller` standardizes keyboard avoidance,
+  and `src/components/ui/KindredBottomSheet.tsx` (`@gorhom/bottom-sheet`) powers interactive modal
+  sheets.
+- **Firebase onSnapshot hooks** (`useWallet`, `useCarbon`, `useSDG`, `useCorporate`) subscribe to
+  Firestore documents in real time. They return plain React state -- no global store needed. The
+  components that call them get live updates automatically.
+- **TanStack Query** manages API calls with built-in caching, background refetching, and optimistic
+  updates. Stale times vary by data type: carbon data refreshes every 5 minutes, leaderboard every 2
+  minutes.
+- **Firebase Cloud Functions** own the authoritative business logic -- wallet aggregation, activity
+  scoring, email verification, gift card redemption, and ad reward verification. The client never
+  writes directly to business-critical collections.
+- **No Provider wrapper needed.** Zustand stores and Firebase hooks are accessed directly from any
+  component via hook calls, eliminating the need for a wrapping Provider.
 
 ### 3. **Component Architecture**
 
@@ -181,12 +198,14 @@ Components follow a hierarchical structure with clear data flow:
 
 ```mermaid
 graph TD
-  APP[App.tsx] --> ERROR_BOUNDARY[ErrorBoundary]
-  ERROR_BOUNDARY --> SAFE_AREA[SafeAreaProvider]
+  APP[App.tsx] --> GESTURE[GestureHandlerRootView]
+  GESTURE --> KEYBOARD[KeyboardProvider]
+  KEYBOARD --> SAFE_AREA[SafeAreaProvider]
   SAFE_AREA --> NAV_CONTAINER[NavigationContainer]
+  NAV_CONTAINER --> SHEET_PROVIDER[BottomSheetModalProvider]
 
-  NAV_CONTAINER --> AUTH_NAV[AuthNavigator]
-  NAV_CONTAINER --> APP_NAV[AppNavigator]
+  SHEET_PROVIDER --> AUTH_NAV[AuthNavigator]
+  SHEET_PROVIDER --> APP_NAV[AppNavigator]
 
   APP_NAV --> TABS[Bottom Tabs]
   TABS --> HOME[HomeScreen]
@@ -208,7 +227,8 @@ graph LR
   COMPONENT --> TANSTACK["useCarbonData()<br/>TanStack Query hook"]
 ```
 
-Zustand stores and Firebase hooks are consumed via direct hook calls inside components. There is no central Provider element -- any component can call `useAppStore()` or `useCarbon()` directly.
+Zustand stores and Firebase hooks are consumed via direct hook calls inside components. There is no
+central Provider element -- any component can call `useAppStore()` or `useCarbon()` directly.
 
 ## Data Flow Architecture
 
@@ -732,4 +752,7 @@ graph TD
 
 ---
 
-This enhanced architecture provides a robust, fault-tolerant foundation for the Kindred sustainability tracking application, with comprehensive error handling, disaster recovery, and monitoring capabilities that ensure high availability and excellent user experience even under adverse conditions.
+This enhanced architecture provides a robust, fault-tolerant foundation for the Kindred
+sustainability tracking application, with comprehensive error handling, disaster recovery, and
+monitoring capabilities that ensure high availability and excellent user experience even under
+adverse conditions.

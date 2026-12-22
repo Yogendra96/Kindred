@@ -114,6 +114,7 @@ export const CrossedPathsScreen: React.FC = () => {
           <TouchableOpacity
             style={styles.backButton}
             onPress={() => navigation.goBack()}
+            accessibilityRole='button'
             accessibilityLabel='Go back'
           >
             <ArrowLeft size={22} color='#fff' />
@@ -129,6 +130,13 @@ export const CrossedPathsScreen: React.FC = () => {
             testID='toggle-ghost-mode-btn'
             style={[styles.ghostToggleBtn, settings.isGhostMode && styles.ghostToggleBtnActive]}
             onPress={toggleGhostMode}
+            accessibilityRole='switch'
+            accessibilityLabel={
+              settings.isGhostMode
+                ? 'Ghost mode enabled. Tap to broadcast radar.'
+                : 'Radar enabled. Tap to enter ghost mode.'
+            }
+            accessibilityState={{ checked: settings.isGhostMode }}
           >
             {settings.isGhostMode ? (
               <EyeSlash size={16} color='#FF6B8B' weight='bold' />
@@ -161,6 +169,8 @@ export const CrossedPathsScreen: React.FC = () => {
           testID='open-beacon-safety-btn'
           style={styles.safetyInfoBar}
           onPress={() => setSafetyModalVisible(true)}
+          accessibilityRole='button'
+          accessibilityLabel='Anti-stalking privacy shield details'
         >
           <ShieldCheck size={16} color='#38EF7D' weight='fill' />
           <Text style={styles.safetyInfoText}>
@@ -175,6 +185,9 @@ export const CrossedPathsScreen: React.FC = () => {
             testID='filter-tab-all'
             style={[styles.filterChip, activeFilter === 'all' && styles.filterChipActive]}
             onPress={() => setActiveFilter('all')}
+            accessibilityRole='tab'
+            accessibilityLabel={`All Crossed Paths, ${visibleEncounters.length} items`}
+            accessibilityState={{ selected: activeFilter === 'all' }}
           >
             <Text
               style={[styles.filterChipText, activeFilter === 'all' && styles.filterChipTextActive]}
@@ -187,6 +200,9 @@ export const CrossedPathsScreen: React.FC = () => {
             testID='filter-tab-mutual'
             style={[styles.filterChip, activeFilter === 'mutual' && styles.filterChipActive]}
             onPress={() => setActiveFilter('mutual')}
+            accessibilityRole='tab'
+            accessibilityLabel='Mutual waves filter'
+            accessibilityState={{ selected: activeFilter === 'mutual' }}
           >
             <Text
               style={[
@@ -202,6 +218,9 @@ export const CrossedPathsScreen: React.FC = () => {
             testID='filter-tab-frequent'
             style={[styles.filterChip, activeFilter === 'frequent' && styles.filterChipActive]}
             onPress={() => setActiveFilter('frequent')}
+            accessibilityRole='tab'
+            accessibilityLabel='Frequent encounters, 3 or more times'
+            accessibilityState={{ selected: activeFilter === 'frequent' }}
           >
             <Text
               style={[

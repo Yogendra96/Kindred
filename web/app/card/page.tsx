@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import React from 'react';
+import { MotionReveal } from '../../components/MotionPrimitives';
 
 export const metadata: Metadata = {
   title: 'Kindred Ethical Card — The Tree-Free Digital Business Card & Bio Hub',
@@ -45,57 +46,27 @@ const SAMPLE_PROFILES = [
 
 export default function EthicalCardLandingPage() {
   return (
-    <div style={{ maxWidth: '1100px', margin: '0 auto', padding: '40px 24px' }}>
-      {/* Hero */}
-      <div style={{ textAlign: 'center', marginBottom: '48px' }}>
-        <span
-          style={{
-            background: 'rgba(56, 239, 125, 0.15)',
-            color: '#38EF7D',
-            fontSize: '12px',
-            fontWeight: '800',
-            padding: '4px 12px',
-            borderRadius: '12px',
-            border: '1px solid #38EF7D',
-          }}
-        >
-          TREE-FREE DIGITAL BUSINESS CARD & BIO HUB
-        </span>
-        <h1
-          style={{
-            fontSize: '44px',
-            fontWeight: '900',
-            marginTop: '16px',
-            marginBottom: '12px',
-            lineHeight: 1.15,
-          }}
-        >
-          The Ethical Linktree Alternative
-        </h1>
-        <p
-          style={{
-            color: 'rgba(255,255,255,0.7)',
-            fontSize: '18px',
-            maxWidth: '680px',
-            margin: '0 auto',
-          }}
-        >
-          Show your on-screen QR code at conferences or coffee shops. Anyone can scan your phone screen to save your contact into Apple & Google Contacts, view your custom bio links, and verify your real climate impact.
-        </p>
-
-        <div style={{ display: 'flex', justifyContent: 'center', gap: '16px', marginTop: '24px' }}>
-          <a
-            href="kindred://card"
+    <div className="page-shell">
+      <MotionReveal>
+        <div className="page-hero">
+          <span
+            className="page-eyebrow"
             style={{
-              background: '#38EF7D',
-              color: '#0A0F1D',
-              padding: '12px 28px',
-              borderRadius: '24px',
-              fontWeight: '800',
-              fontSize: '15px',
+              background: 'rgba(56, 239, 125, 0.15)',
+              color: '#38EF7D',
+              border: '1px solid #38EF7D',
             }}
           >
-            Create My Ethical Card in App 📱
+            TREE-FREE DIGITAL BUSINESS CARD &amp; BIO HUB
+          </span>
+          <h1 className="page-title">The Ethical Linktree Alternative</h1>
+          <p className="page-subtitle">
+            Show your on-screen QR code at conferences or coffee shops. Anyone can scan your phone screen to save your contact into Apple &amp; Google Contacts, view your custom bio links, and verify your real climate impact.
+          </p>
+
+        <div style={{ display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: '16px', marginTop: '24px' }}>
+          <a href="kindred://card" className="cta-emerald">
+            Create My Ethical Card in App
           </a>
           <a
             href="/u/alex-rivers"
@@ -103,9 +74,9 @@ export default function EthicalCardLandingPage() {
               background: 'rgba(255,255,255,0.08)',
               color: '#fff',
               padding: '12px 24px',
-              borderRadius: '24px',
+              borderRadius: '14px',
               fontWeight: '700',
-              fontSize: '15px',
+              fontSize: '14px',
               border: '1px solid rgba(255,255,255,0.15)',
             }}
           >
@@ -113,6 +84,7 @@ export default function EthicalCardLandingPage() {
           </a>
         </div>
       </div>
+      </MotionReveal>
 
       {/* Feature Comparison vs Traditional Linktree & Paper */}
       <div

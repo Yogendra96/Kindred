@@ -6,9 +6,10 @@ import {
   ScrollView,
   TouchableOpacity,
   TextInput,
-  Modal,
   Share,
 } from 'react-native';
+import { BottomSheetTextInput } from '@gorhom/bottom-sheet';
+import { KindredBottomSheet } from '../../components/ui/KindredBottomSheet';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   ArrowLeft,
@@ -375,73 +376,68 @@ export default function VeganJobsScreen({ navigation }: Props) {
         )}
       </ScrollView>
 
-      {/* Quick Apply Modal */}
+      {/* Quick Apply Bottom Sheet */}
       {applyingJob && (
-        <Modal
-          visible={true}
-          transparent={true}
-          animationType='fade'
-          onRequestClose={() => setApplyingJob(null)}
+        <KindredBottomSheet
+          visible={Boolean(applyingJob)}
+          onClose={() => setApplyingJob(null)}
+          snapPoints={['76%', '92%']}
         >
-          <View style={styles.modalOverlay}>
-            <View style={styles.modalCard}>
-              <TouchableOpacity style={styles.modalCloseBtn} onPress={() => setApplyingJob(null)}>
-                <X size={20} color='#fff' />
-              </TouchableOpacity>
+          <View>
+            <TouchableOpacity style={styles.modalCloseBtn} onPress={() => setApplyingJob(null)}>
+              <X size={20} color='#fff' />
+            </TouchableOpacity>
 
-              <View style={styles.modalLogoBox}>
-                <Text style={{ fontSize: 32 }}>{applyingJob.companyLogo}</Text>
-              </View>
-
-              <Text style={styles.modalJobTitle}>{applyingJob.title}</Text>
-              <Text style={styles.modalCompanySub}>
-                {applyingJob.company} · {applyingJob.workplaceType}
-              </Text>
-
-              <View style={styles.verifiedApplicationPill}>
-                <ShieldCheck size={14} color='#38EF7D' weight='fill' />
-                <Text style={styles.verifiedApplicationText}>
-                  Kindred Verified Ethical Applicant
-                </Text>
-              </View>
-
-              {/* Applicant Info Summary */}
-              <View style={styles.modalInputBlock}>
-                <Text style={styles.inputLabel}>Applicant Profile Email:</Text>
-                <TextInput
-                  style={styles.textInput}
-                  value={applicantEmail}
-                  onChangeText={setApplicantEmail}
-                  keyboardType='email-address'
-                  autoCapitalize='none'
-                />
-              </View>
-
-              <View style={styles.modalInputBlock}>
-                <Text style={styles.inputLabel}>Personal Note / Why this mission excites you:</Text>
-                <TextInput
-                  style={[styles.textInput, styles.textArea]}
-                  placeholder='e.g. As an ethical vegan, I am deeply committed to your mission of cruelty-free innovation...'
-                  placeholderTextColor='rgba(255,255,255,0.4)'
-                  value={coverNote}
-                  onChangeText={setCoverNote}
-                  multiline={true}
-                  numberOfLines={4}
-                />
-              </View>
-
-              {/* Submit Button */}
-              <TouchableOpacity
-                style={styles.modalSubmitBtn}
-                onPress={handleSubmitApplication}
-                testID='submit-application-btn'
-              >
-                <PaperPlaneTilt size={18} color='#000' weight='fill' />
-                <Text style={styles.modalSubmitBtnText}>Submit Ethical Application</Text>
-              </TouchableOpacity>
+            <View style={styles.modalLogoBox}>
+              <Text style={{ fontSize: 32 }}>{applyingJob.companyLogo}</Text>
             </View>
+
+            <Text style={styles.modalJobTitle}>{applyingJob.title}</Text>
+            <Text style={styles.modalCompanySub}>
+              {applyingJob.company} · {applyingJob.workplaceType}
+            </Text>
+
+            <View style={styles.verifiedApplicationPill}>
+              <ShieldCheck size={14} color='#38EF7D' weight='fill' />
+              <Text style={styles.verifiedApplicationText}>Kindred Verified Ethical Applicant</Text>
+            </View>
+
+            {/* Applicant Info Summary */}
+            <View style={styles.modalInputBlock}>
+              <Text style={styles.inputLabel}>Applicant Profile Email:</Text>
+              <BottomSheetTextInput
+                style={styles.textInput}
+                value={applicantEmail}
+                onChangeText={setApplicantEmail}
+                keyboardType='email-address'
+                autoCapitalize='none'
+              />
+            </View>
+
+            <View style={styles.modalInputBlock}>
+              <Text style={styles.inputLabel}>Personal Note / Why this mission excites you:</Text>
+              <BottomSheetTextInput
+                style={[styles.textInput, styles.textArea]}
+                placeholder='e.g. As an ethical vegan, I am deeply committed to your mission of cruelty-free innovation...'
+                placeholderTextColor='rgba(255,255,255,0.4)'
+                value={coverNote}
+                onChangeText={setCoverNote}
+                multiline={true}
+                numberOfLines={4}
+              />
+            </View>
+
+            {/* Submit Button */}
+            <TouchableOpacity
+              style={styles.modalSubmitBtn}
+              onPress={handleSubmitApplication}
+              testID='submit-application-btn'
+            >
+              <PaperPlaneTilt size={18} color='#000' weight='fill' />
+              <Text style={styles.modalSubmitBtnText}>Submit Ethical Application</Text>
+            </TouchableOpacity>
           </View>
-        </Modal>
+        </KindredBottomSheet>
       )}
     </SafeAreaView>
   );

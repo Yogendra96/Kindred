@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 import React from 'react';
+import { CarbonTwinCalculator } from '../../components/CarbonTwinCalculator';
+import { VehicleFuelCalculator } from '../../components/VehicleFuelCalculator';
 
 export const metadata: Metadata = {
   title: 'Spatial Carbon Twin — Kindred',
@@ -40,59 +42,26 @@ const SCENARIOS = [
 
 export default function CarbonTwinPage() {
   return (
-    <div style={{ maxWidth: '1100px', margin: '0 auto', padding: '44px 24px' }}>
-      <div style={{ textAlign: 'center', marginBottom: '44px' }}>
+    <div className="page-shell">
+      <div className="page-hero">
         <span
+          className="page-eyebrow"
           style={{
             background: 'rgba(56, 239, 125, 0.14)',
             color: '#38EF7D',
-            fontSize: '11px',
-            fontWeight: 800,
-            letterSpacing: '0.08em',
-            padding: '5px 12px',
-            borderRadius: '12px',
             border: '1px solid rgba(56, 239, 125, 0.35)',
           }}
         >
           AI-POWERED DIGITAL LIFESTYLE MODEL
         </span>
-        <h1 style={{ fontSize: 'clamp(2rem, 4vw, 2.9rem)', fontWeight: 800, marginTop: '16px', marginBottom: '12px', letterSpacing: '-0.03em' }}>
-          Spatial Carbon Twin
-        </h1>
-        <p style={{ color: 'rgba(255,255,255,0.68)', fontSize: '16.5px', maxWidth: '660px', margin: '0 auto' }}>
+        <h1 className="page-title">Spatial Carbon Twin</h1>
+        <p className="page-subtitle">
           Model how everyday food, transit, and energy choices compound over 12 months—and sync your twin directly with the Kindred mobile app.
         </p>
       </div>
 
-      {/* Projected Summary Bar */}
-      <div
-        className="glass-card"
-        style={{
-          padding: '24px 28px',
-          marginBottom: '28px',
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))',
-          gap: '20px',
-          textAlign: 'center',
-        }}
-      >
-        <div>
-          <div style={{ fontSize: '28px', fontWeight: 800, color: '#38EF7D' }}>-5.3 t</div>
-          <div style={{ fontSize: '12px', color: 'rgba(255,255,255,0.58)', fontWeight: 700 }}>Projected Annual Reduction</div>
-        </div>
-        <div>
-          <div style={{ fontSize: '28px', fontWeight: 800, color: '#00B4DB' }}>88 / 100</div>
-          <div style={{ fontSize: '12px', color: 'rgba(255,255,255,0.58)', fontWeight: 700 }}>Simulated ESG Rating</div>
-        </div>
-        <div>
-          <div style={{ fontSize: '28px', fontWeight: 800, color: '#FF6B8B' }}>365+</div>
-          <div style={{ fontSize: '12px', color: 'rgba(255,255,255,0.58)', fontWeight: 700 }}>Animal Lives Spared / Yr</div>
-        </div>
-        <div>
-          <div style={{ fontSize: '28px', fontWeight: 800, color: '#F2C94C' }}>4.2 kg</div>
-          <div style={{ fontSize: '12px', color: 'rgba(255,255,255,0.58)', fontWeight: 700 }}>Daily Target Ceiling</div>
-        </div>
-      </div>
+      <CarbonTwinCalculator />
+      <VehicleFuelCalculator />
 
       {/* Scenario Cards */}
       <div
@@ -129,18 +98,7 @@ export default function CarbonTwinPage() {
       </div>
 
       <div style={{ textAlign: 'center' }}>
-        <a
-          href="kindred://home"
-          style={{
-            display: 'inline-block',
-            background: '#38EF7D',
-            color: '#0A0F1D',
-            padding: '13px 26px',
-            borderRadius: '14px',
-            fontWeight: 800,
-            fontSize: '14px',
-          }}
-        >
+        <a href="kindred://home" className="cta-emerald">
           Run Live Simulation in Kindred App
         </a>
       </div>

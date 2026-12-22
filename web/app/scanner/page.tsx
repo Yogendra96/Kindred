@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import React from 'react';
+import { IngredientDecoder } from '../../components/IngredientDecoder';
 
 export const metadata: Metadata = {
   title: 'Reality Lens AI Scanner — Kindred',
@@ -63,6 +64,8 @@ export default function ScannerPage() {
           Point your mobile camera at any barcode, menu, or receipt to detect hidden animal-derived ingredients and real-time lifecycle emissions.
         </p>
       </div>
+
+      <IngredientDecoder />
 
       <div
         style={{

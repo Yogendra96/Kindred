@@ -10,6 +10,7 @@ import Svg, {
   Rect,
 } from 'react-native-svg';
 import { MotiView } from 'moti';
+import { useTheme } from '../../theme/ThemeProvider';
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 
@@ -41,6 +42,7 @@ export const SpaceBackground: React.FC<SpaceBackgroundProps> = ({
   cometStyle = 'tapered',
   style,
 }) => {
+  const { isDark, isHighContrast } = useTheme();
   const DELTA_X = SCREEN_WIDTH + 200;
   const DELTA_Y = DELTA_X * 0.7002075; // Math.tan(35 * Math.PI / 180)
 
@@ -151,50 +153,67 @@ export const SpaceBackground: React.FC<SpaceBackgroundProps> = ({
   };
 
   return (
-    <View style={[styles.container, style]}>
-      {/* Deep Space Background Gradient */}
+    <View
+      style={[
+        styles.container,
+        !isDark && !isHighContrast && styles.containerLight,
+        isHighContrast && styles.containerHighContrast,
+        style,
+      ]}
+    >
+      {/* Space / Daylight Background Gradient */}
       <View style={StyleSheet.absoluteFill}>
         <Svg width='100%' height='100%'>
           <Defs>
             <SvgLinearGradient id='spaceBgGrad' x1='0' y1='0' x2='0' y2='1'>
-              <Stop offset='0' stopColor='#080C10' />
-              <Stop offset='0.6' stopColor='#0F161E' />
-              <Stop offset='1' stopColor='#17222E' />
+              <Stop
+                offset='0'
+                stopColor={isHighContrast ? '#000000' : isDark ? '#080C10' : '#F4FAF6'}
+              />
+              <Stop
+                offset='0.6'
+                stopColor={isHighContrast ? '#020405' : isDark ? '#0F161E' : '#E9F4EE'}
+              />
+              <Stop
+                offset='1'
+                stopColor={isHighContrast ? '#05080A' : isDark ? '#17222E' : '#DDEEE6'}
+              />
             </SvgLinearGradient>
           </Defs>
           <Rect x='0' y='0' width='100%' height='100%' fill='url(#spaceBgGrad)' />
         </Svg>
       </View>
 
-      {/* Twinkling Stars */}
-      {stars.map(star => (
-        <MotiView
-          key={star.id}
-          from={{ opacity: 0.1 }}
-          animate={{ opacity: 0.9 }}
-          transition={
-            {
-              loop: true,
-              type: 'timing',
-              duration: star.duration,
-              delay: star.delay,
-              repeatReverse: true,
-            } as any
-          }
-          style={{
-            position: 'absolute',
-            left: star.x,
-            top: star.y,
-            width: star.size,
-            height: star.size,
-            borderRadius: star.size / 2,
-            backgroundColor: star.color,
-          }}
-        />
-      ))}
+      {/* Twinkling Stars (dark mode only) */}
+      {isDark &&
+        stars.map(star => (
+          <MotiView
+            key={star.id}
+            from={{ opacity: 0.1 }}
+            animate={{ opacity: 0.9 }}
+            transition={
+              {
+                loop: true,
+                type: 'timing',
+                duration: star.duration,
+                delay: star.delay,
+                repeatReverse: true,
+              } as any
+            }
+            style={{
+              position: 'absolute',
+              left: star.x,
+              top: star.y,
+              width: star.size,
+              height: star.size,
+              borderRadius: star.size / 2,
+              backgroundColor: star.color,
+            }}
+          />
+        ))}
 
-      {/* Optional Shooting Stars / Comets */}
-      {enableComets && (
+      {/* Optional Shooting Stars / Comets (dark mode only) */}
+      {isDark && enableComets && (
         <>
           <MotiView
             from={{ translateX: -120, translateY: 100, rotate: '35deg', opacity: 0 }}
@@ -312,6 +331,12 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#080C10',
+  },
+  containerLight: {
+    backgroundColor: '#F4FAF6',
+  },
+  containerHighContrast: {
+    backgroundColor: '#000000',
   },
   earthBase: {
     position: 'absolute',

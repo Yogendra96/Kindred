@@ -738,6 +738,95 @@ jest.mock('@sentry/react-native', () => ({
   setContext: jest.fn(),
 }));
 
+// Mock MMKV (in-memory store cleared before each test)
+const mockMmkvStores = new Map<string, Map<string, any>>();
+jest.mock('react-native-mmkv', () => {
+  return {
+    MMKV: jest.fn().mockImplementation((config: { id?: string } = {}) => {
+      const id = config.id || 'mmkv.default';
+      if (!mockMmkvStores.has(id)) {
+        mockMmkvStores.set(id, new Map<string, any>());
+      }
+      const backing = mockMmkvStores.get(id)!;
+      return {
+        getString: (key: string) => {
+          const val = backing.get(key);
+          return typeof val === 'string' ? val : undefined;
+        },
+        getBoolean: (key: string) => {
+          const val = backing.get(key);
+          return typeof val === 'boolean' ? val : undefined;
+        },
+        getNumber: (key: string) => {
+          const val = backing.get(key);
+          return typeof val === 'number' ? val : undefined;
+        },
+        set: (key: string, value: any) => {
+          backing.set(key, value);
+        },
+        contains: (key: string) => backing.has(key),
+        delete: (key: string) => {
+          backing.delete(key);
+        },
+        clearAll: () => backing.clear(),
+        getAllKeys: () => Array.from(backing.keys()),
+      };
+    }),
+  };
+});
+
+// Mock Keyboard Controller
+jest.mock('react-native-keyboard-controller', () => {
+  const kcMock = require('react-native-keyboard-controller/jest');
+  return {
+    ...kcMock,
+    KeyboardProvider: ({ children }) => children,
+  };
+});
+
+// Mock Shopify FlashList using RN FlatList in Jest
+jest.mock('@shopify/flash-list', () => {
+  const { FlatList, Animated } = require('react-native');
+  return {
+    FlashList: FlatList,
+    AnimatedFlashList: Animated.FlatList,
+  };
+});
+
+// Mock @gorhom/bottom-sheet
+jest.mock('@gorhom/bottom-sheet', () => {
+  const React = require('react');
+  const { View, ScrollView, TextInput, FlatList } = require('react-native');
+  const BottomSheetModal = React.forwardRef(({ children, onDismiss }: any, ref: any) => {
+    const [open, setOpen] = React.useState(false);
+    React.useImperativeHandle(ref, () => ({
+      present: () => setOpen(true),
+      dismiss: () => {
+        setOpen(false);
+        if (onDismiss) onDismiss();
+      },
+      snapToIndex: jest.fn(),
+      close: () => {
+        setOpen(false);
+        if (onDismiss) onDismiss();
+      },
+    }));
+    return open ? React.createElement(View, null, children) : null;
+  });
+  return {
+    __esModule: true,
+    default: BottomSheetModal,
+    BottomSheetModal,
+    BottomSheetModalProvider: ({ children }: any) => children,
+    BottomSheetView: View,
+    BottomSheetScrollView: ScrollView,
+    BottomSheetTextInput: TextInput,
+    BottomSheetBackdrop: () => null,
+    BottomSheetFlatList: FlatList,
+    BottomSheetFlashList: FlatList,
+  };
+});
+
 // Global setup
 global.window = {};
 global.window = global;
@@ -781,6 +870,7 @@ afterAll(() => {
 beforeEach(() => {
   jest.clearAllMocks();
   mockAsyncStorage.clear();
+  mockMmkvStores.forEach(store => store.clear());
 });
 
 console.log('🧪 Consolidated test setup completed');

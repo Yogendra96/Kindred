@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { kindredMmkvStorage } from '../storage/mmkvStorage';
 
 export interface UserPreferences {
   theme: 'light' | 'dark' | 'system' | 'highContrast';
@@ -46,6 +46,7 @@ interface AppState {
   dailyCarbonLog: DailyCarbonLog;
   updatePreferences: (prefs: Partial<UserPreferences>) => void;
   logCarbonActivity: (type: string, amount: number) => void;
+  undoCarbonActivity: (type: string, amount: number) => void;
   resetPreferences: () => void;
 }
 
@@ -89,11 +90,31 @@ export const useAppStore = create<AppState>()(
             },
           };
         }),
+      undoCarbonActivity: (type, amount) =>
+        set(state => {
+          const today = getTodayKey();
+          if (state.dailyCarbonLog?.date !== today) {
+            return state;
+          }
+          const current = state.dailyCarbonLog;
+          const key =
+            type === 'transportation' || type === 'food' || type === 'energy' || type === 'waste'
+              ? type
+              : null;
+          return {
+            dailyCarbonLog: {
+              ...current,
+              total: Number(Math.max(0, current.total - amount).toFixed(2)),
+              ...(key ? { [key]: Number(Math.max(0, current[key] - amount).toFixed(2)) } : {}),
+              actionsCount: Math.max(0, current.actionsCount - 1),
+            },
+          };
+        }),
       resetPreferences: () => set({ preferences: defaultPreferences }),
     }),
     {
       name: 'kindred-app-storage',
-      storage: createJSONStorage(() => AsyncStorage),
+      storage: createJSONStorage(() => kindredMmkvStorage),
     },
   ),
 );

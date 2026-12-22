@@ -95,25 +95,12 @@ const memoizedValue = useMemo(() => computeExpensiveValue(a, b), [a, b]);
 
 ### List Optimization
 
-- **Use FlatList or SectionList instead of ScrollView with map**
-- **Implement getItemLayout for fixed-size items**:
-
-```jsx
-getItemLayout={(data, index) => (
-  {length: ITEM_HEIGHT, offset: ITEM_HEIGHT * index, index}
-)}
-```
-
-- **Use windowSize, maxToRenderPerBatch, and updateCellsBatchingPeriod**:
-
-```jsx
-<FlatList
-  windowSize={5}
-  maxToRenderPerBatch={10}
-  updateCellsBatchingPeriod={50}
-  // other props
-/>
-```
+- **Prefer `FlashList` (`@shopify/flash-list`) on New Architecture feeds** (already active in
+  `MarketplaceScreen`, `LearningCenterScreen`, and `SocialScreen` `ChallengesTab`) instead of
+  `ScrollView` with `.map()` or unrecycled `FlatList`s. Use `ItemSeparatorComponent` instead of
+  `contentContainerStyle={{ gap }}` on recycled lists.
+- **When `FlatList` is kept** (e.g., short or paged feeds), implement `getItemLayout` for fixed-size
+  items and tune `windowSize`, `maxToRenderPerBatch`, and `updateCellsBatchingPeriod`.
 
 - **Optimize list item rendering**:
 
@@ -216,13 +203,15 @@ Animated.timing(opacity, {
 
 ### Optimize State Management
 
-- **Use Zustand selectors for efficient local state access**
+- **Use Zustand selectors for efficient local state access**, backed by synchronous
+  `react-native-mmkv` storage via `src/storage/mmkvStorage.ts` instead of repeated async JSON bridge
+  reads through `AsyncStorage`.
 - **Use Firebase onSnapshot for real-time server state**
 
 ```jsx
 import { useAppStore } from '@store/useAppStore';
 
-const selectFilteredItems = (state) => state.items.filter(item => item.type === state.filter);
+const selectFilteredItems = state => state.items.filter(item => item.type === state.filter);
 
 function MyComponent() {
   const items = useAppStore(selectFilteredItems);
