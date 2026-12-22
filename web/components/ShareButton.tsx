@@ -1,7 +1,8 @@
 'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
 import { ShareNetwork, Check } from '@phosphor-icons/react';
+import { useCopyFeedback } from '../lib/useCopyFeedback';
 
 export function ShareButton({
   title,
@@ -14,7 +15,7 @@ export function ShareButton({
   path?: string;
   label?: string;
 }) {
-  const [copied, setCopied] = useState(false);
+  const { copied, copy } = useCopyFeedback();
 
   const handleShare = async () => {
     const url =
@@ -33,13 +34,7 @@ export function ShareButton({
       }
     }
 
-    try {
-      await navigator.clipboard.writeText(url);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1800);
-    } catch {
-      // Clipboard may be blocked.
-    }
+    await copy(url);
   };
 
   return (

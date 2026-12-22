@@ -28,6 +28,7 @@ import {
   DeviceMobile,
 } from '@phosphor-icons/react';
 import { CommandPalette } from './CommandPalette';
+import { useCopyFeedback } from '../lib/useCopyFeedback';
 
 interface NavLinkItem {
   href: string;
@@ -109,7 +110,7 @@ export function SiteHeader() {
   const [exploreOpen, setExploreOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [qrOpen, setQrOpen] = useState(false);
-  const [copied, setCopied] = useState(false);
+  const { copied, copy } = useCopyFeedback();
   const exploreRef = useRef<HTMLDivElement>(null);
 
   const deepLink = useMemo(() => {
@@ -156,13 +157,7 @@ export function SiteHeader() {
   };
 
   const handleCopyDeepLink = async () => {
-    try {
-      await navigator.clipboard.writeText(deepLink);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1800);
-    } catch {
-      // Clipboard may be blocked in insecure contexts.
-    }
+    await copy(deepLink);
   };
 
   const isExploreActive = EXPLORE_GROUPS.some(group =>

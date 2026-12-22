@@ -2,49 +2,25 @@
 
 import React, { useMemo, useState } from 'react';
 import { ForkKnife, Sparkle, Clock } from '@phosphor-icons/react';
-
-type Constraint = 'no-stove' | 'microwave' | 'under-5' | 'no-fridge';
-
-const SWAP_RULES = [
-  { match: /\b(egg|eggs)\b/i, ingredient: 'Eggs', replacement: 'Flax egg or aquafaba', ratio: '1 egg = 1 tbsp flax + 3 tbsp water', note: 'Use ¼ cup applesauce in sweet cakes.' },
-  { match: /\b(milk|whole milk|skim milk|dairy milk)\b/i, ingredient: 'Dairy Milk', replacement: 'Soy or oat barista milk', ratio: '1 : 1 by volume', note: 'Unsweetened soy gives closest protein structure.' },
-  { match: /\b(butter|ghee)\b/i, ingredient: 'Butter / Ghee', replacement: 'Vegan block butter or coconut oil', ratio: '1 : 1 (¾ : 1 for liquid oil)', note: 'Chill coconut oil for flaky pastry dough.' },
-  { match: /\b(heavy cream|whipping cream|cream)\b/i, ingredient: 'Heavy Cream', replacement: 'Full-fat coconut cream or silken tofu', ratio: '1 : 1 by volume', note: 'Add nutritional yeast for savory sauces.' },
-  { match: /\b(chicken broth|beef broth|bone broth|fish stock|dashi)\b/i, ingredient: 'Meat / Fish Broth', replacement: 'Mushroom + kombu broth', ratio: '1 : 1 by volume', note: '1 tsp white miso boosts umami fast.' },
-  { match: /\b(cheese|parmesan|cheddar|mozzarella)\b/i, ingredient: 'Cheese', replacement: 'Nutritional yeast + cashew cream or vegan melt', ratio: '2–3 tbsp nooch per cup', note: 'Pinch of tapioca starch gives stretchy melt.' },
-  { match: /\b(honey)\b/i, ingredient: 'Honey', replacement: 'Maple, agave, or date syrup', ratio: '1 : 1 by volume', note: 'Reduce liquid slightly with thin agave.' },
-  { match: /\b(yogurt|curd|greek yogurt)\b/i, ingredient: 'Yogurt / Curd', replacement: 'Unsweetened soy or coconut yogurt', ratio: '1 : 1 by volume', note: 'Splash of lemon juice for extra tang.' },
-  { match: /\b(chicken(?!\s+broth)|beef(?!\s+broth)|pork|mince|meat)\b/i, ingredient: 'Meat', replacement: 'Pressed tofu, tempeh, or TVP chunks', ratio: '1 : 1 by weight', note: 'Freeze & thaw tofu once for firmer bite.' },
-];
-
-const CONSTRAINTS: Array<{ id: Constraint; label: string }> = [
-  { id: 'no-stove', label: 'No Stove' },
-  { id: 'microwave', label: 'Microwave / Kettle' },
-  { id: 'under-5', label: 'Under 5 Ingredients' },
-  { id: 'no-fridge', label: 'No Fridge Needed' },
-];
-
-const DORM_MEALS = [
-  { id: 'm1', title: '5-Min Smash Chickpea Wrap', emoji: '🌯', prep: 5, protein: '15g protein', ingredients: ['Canned chickpeas', 'Tortilla', 'Lemon juice', 'Pepper'], tags: ['no-stove', 'under-5', 'no-fridge'] as Constraint[], steps: 'Drain chickpeas, mash with fork + lemon + pepper, roll into tortilla.' },
-  { id: 'm2', title: 'Hot-Kettle Peanut Ramen Cup', emoji: '🍜', prep: 6, protein: '14g protein', ingredients: ['Rice noodles', 'Peanut butter', 'Soy sauce', 'Chili flakes'], tags: ['no-stove', 'microwave', 'under-5', 'no-fridge'] as Constraint[], steps: 'Steep noodles in boiling kettle water 4 min, drain half, stir in PB + soy.' },
-  { id: 'm3', title: 'Warm Maple-Chia Oats', emoji: '🥣', prep: 4, protein: '12g protein', ingredients: ['Rolled oats', 'Soy milk tetra', 'Chia seeds', 'Banana'], tags: ['no-stove', 'microwave', 'under-5', 'no-fridge'] as Constraint[], steps: 'Microwave 90s or steep in kettle water, top with chia & banana.' },
-  { id: 'm4', title: 'Microwave Black Bean Bowl', emoji: '🫘', prep: 4, protein: '16g protein', ingredients: ['Black beans', 'Rice pouch', 'Salsa', 'Lime'], tags: ['no-stove', 'microwave', 'under-5', 'no-fridge'] as Constraint[], steps: 'Heat rice 90s, add drained beans + salsa, heat 60s, squeeze lime.' },
-  { id: 'm5', title: 'Crunchy Edamame Toast', emoji: '🥑', prep: 5, protein: '14g protein', ingredients: ['Sourdough', 'Frozen edamame', 'Avocado', 'Salt'], tags: ['no-stove', 'microwave', 'under-5'] as Constraint[], steps: 'Microwave edamame 2 min, smash with avocado onto toast.' },
-  { id: 'm6', title: 'Kettle Couscous & Olive Bowl', emoji: '🥗', prep: 7, protein: '17g protein', ingredients: ['Couscous', 'Jarred olives', 'Sun-dried tomatoes', 'Canned lentils'], tags: ['no-stove', 'under-5', 'no-fridge'] as Constraint[], steps: 'Pour boiling water over couscous (1:1), cover 5 min, fluff with lentils.' },
-];
+import {
+  veganizeIngredients,
+  DORM_MEALS,
+  DORM_MEAL_CONSTRAINTS,
+  type KitchenConstraint,
+} from '@kindred/data/veganKitchenData';
 
 export function KitchenLab() {
   const [tab, setTab] = useState<'veganizer' | 'dorm'>('veganizer');
   const [recipeInput, setRecipeInput] = useState('2 eggs, 1 cup milk, 4 tbsp butter, chicken broth, honey');
-  const [selectedConstraints, setSelectedConstraints] = useState<Constraint[]>(['no-stove', 'no-fridge']);
+  const [selectedConstraints, setSelectedConstraints] = useState<KitchenConstraint[]>(['no-stove', 'no-fridge']);
 
-  const swaps = useMemo(() => SWAP_RULES.filter(r => r.match.test(recipeInput)), [recipeInput]);
+  const swaps = useMemo(() => veganizeIngredients(recipeInput), [recipeInput]);
   const meals = useMemo(
-    () => DORM_MEALS.filter(m => selectedConstraints.every(c => m.tags.includes(c))),
+    () => DORM_MEALS.filter(m => selectedConstraints.every(c => m.constraints.includes(c))),
     [selectedConstraints],
   );
 
-  const toggleConstraint = (c: Constraint) => {
+  const toggleConstraint = (c: KitchenConstraint) => {
     setSelectedConstraints(prev => (prev.includes(c) ? prev.filter(x => x !== c) : [...prev, c]));
   };
 
@@ -106,7 +82,7 @@ export function KitchenLab() {
             <span style={{ fontSize: '11.5px', fontWeight: 800, color: 'rgba(255,255,255,0.5)', textTransform: 'uppercase', marginRight: '4px' }}>
               Constraints:
             </span>
-            {CONSTRAINTS.map(c => (
+            {DORM_MEAL_CONSTRAINTS.map(c => (
               <button
                 key={c.id}
                 type="button"
@@ -126,7 +102,7 @@ export function KitchenLab() {
                   <span style={{ fontSize: '30px' }}>{meal.emoji}</span>
                   <span style={{ fontSize: '12px', fontWeight: 700, color: '#38EF7D', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
                     <Clock size={13} weight="bold" />
-                    {meal.prep} min · {meal.protein}
+                    {meal.prepMinutes} min · {meal.proteinNote}
                   </span>
                 </div>
                 <h3 style={{ fontSize: '17px', fontWeight: 800 }}>{meal.title}</h3>

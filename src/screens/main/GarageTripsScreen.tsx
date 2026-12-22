@@ -295,7 +295,12 @@ const GarageTripsScreen: React.FC = () => {
                       accessibilityLabel={`Delete trip on ${trip.date}`}
                       onPress={() => {
                         HapticFeedbackService.triggerSelection();
-                        deleteTrip(trip.id);
+                        const removed = deleteTrip(trip.id);
+                        const todayKey = new Date().toISOString().slice(0, 10);
+                        if (removed && removed.date === todayKey && removed.co2Kg > 0) {
+                          undoCarbonActivity('transportation', removed.co2Kg);
+                        }
+                        showToast('Trip removed from offline log', 'info');
                       }}
                     >
                       <Trash size={17} color='rgba(255,255,255,0.45)' />

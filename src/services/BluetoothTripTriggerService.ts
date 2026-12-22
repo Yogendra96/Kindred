@@ -104,7 +104,13 @@ class BluetoothTripTriggerService {
     });
 
     if (trip.co2Kg > 0) {
-      useAppStore.getState().logCarbonActivity('transportation', trip.co2Kg);
+      try {
+        useAppStore.getState().logCarbonActivity('transportation', trip.co2Kg);
+      } catch (err) {
+        // Atomic rollback across dual stores if daily carbon log update fails
+        useGarageStore.getState().deleteTrip(trip.id);
+        throw err;
+      }
     }
     return trip;
   }
