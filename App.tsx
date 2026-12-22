@@ -9,7 +9,7 @@ import { PostHogProvider } from 'posthog-react-native';
 import * as Sentry from '@sentry/react-native';
 import AppNavigator from './src/navigation/AppNavigator';
 import { ToastProvider } from './src/contexts/ToastContext';
-import { ThemeProvider } from './src/theme/ThemeProvider';
+import { ThemeProvider, useTheme } from './src/theme/ThemeProvider';
 import { ErrorHandler } from './src/utils/errorHandler';
 import { NotificationService } from './src/services/NotificationService';
 import { backgroundSyncService } from './src/services/BackgroundSyncService';
@@ -21,6 +21,17 @@ import { useAppStore } from './src/store/useAppStore';
 import { linking } from './src/navigation/linking';
 
 // Leave React Native warnings visible in development to catch regressions early
+
+const ThemedStatusBar = () => {
+  const { isDark, isHighContrast } = useTheme();
+  const dark = isDark || isHighContrast;
+  return (
+    <StatusBar
+      barStyle={dark ? 'light-content' : 'dark-content'}
+      backgroundColor={isHighContrast ? '#000000' : dark ? '#080C10' : '#F4FAF6'}
+    />
+  );
+};
 
 const App = () => {
   const navigationRef = useNavigationContainerRef();
@@ -84,7 +95,7 @@ const App = () => {
                 >
                   <BottomSheetModalProvider>
                     <View style={styles.root}>
-                      <StatusBar barStyle='light-content' backgroundColor='#080C10' />
+                      <ThemedStatusBar />
                       <AppNavigator />
                       {/* Offline banner sits on top of everything — only visible when offline/syncing */}
                       <OfflineBanner />

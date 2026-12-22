@@ -23,6 +23,7 @@ import { useWallet, useCorporate } from '../../hooks/useFirebaseData';
 import { useNavigation } from '@react-navigation/native';
 import type { NavigationProp } from '@react-navigation/native';
 import { useToast } from '../../contexts/ToastContext';
+import { useTheme } from '../../theme/ThemeProvider';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { zeroTrustSecurityService } from '../../services/ZeroTrustSecurityService';
 import { telemetryService } from '../../services/TelemetryService';
@@ -116,6 +117,7 @@ const SettingRow = ({
 const ProfileScreen = () => {
   const navigation = useNavigation<NavigationProp<Record<string, object | undefined>>>();
   const { showToast } = useToast();
+  const { isDark, toggleTheme } = useTheme();
 
   const user = getSafeCurrentUser();
   const preferences = useAppStore(state => state.preferences);
@@ -681,17 +683,25 @@ const ProfileScreen = () => {
             <SettingRow
               icon={<Moon size={24} color='#38EF7D' weight='duotone' />}
               label='Dark Mode'
-              sublabel='Always dark · Light theme coming soon'
+              sublabel={isDark ? 'Dark spatial theme active' : 'Light daylight theme active'}
               right={
                 <Switch
-                  value={true}
-                  disabled={true}
-                  accessibilityLabel='Dark Mode, always enabled. Light theme coming soon.'
+                  value={isDark}
+                  onValueChange={() => {
+                    toggleTheme();
+                    showToast(
+                      isDark
+                        ? 'Switched to Light daylight theme'
+                        : 'Switched to Dark spatial theme',
+                      'info',
+                    );
+                  }}
+                  accessibilityLabel='Toggle Dark Mode theme'
                   trackColor={{
-                    true: 'rgba(56,239,125,0.45)',
+                    true: '#38EF7D',
                     false: 'rgba(255,255,255,0.2)',
                   }}
-                  thumbColor='rgba(255,255,255,0.75)'
+                  thumbColor='#FFFFFF'
                 />
               }
             />

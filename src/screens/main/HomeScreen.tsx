@@ -765,6 +765,7 @@ const HomeScreen = ({ navigation }: any) => {
               { icon: Tree, label: 'Carbon Offsetting', route: 'Offset' },
               { icon: Car, label: 'Garage & Trips (Offline)', route: 'GarageTrips' },
               { icon: ForkKnife, label: 'Vegan Kitchen Lab', route: 'VeganKitchen' },
+              { icon: Sparkle, label: 'Explore All Features', route: 'ExploreHub' },
             ].map((feat, index) => (
               <Pressable
                 key={feat.label}

@@ -42,26 +42,20 @@ const SCENARIOS = [
 
 export default function CarbonTwinPage() {
   return (
-    <div style={{ maxWidth: '1100px', margin: '0 auto', padding: '44px 24px' }}>
-      <div style={{ textAlign: 'center', marginBottom: '44px' }}>
+    <div className="page-shell">
+      <div className="page-hero">
         <span
+          className="page-eyebrow"
           style={{
             background: 'rgba(56, 239, 125, 0.14)',
             color: '#38EF7D',
-            fontSize: '11px',
-            fontWeight: 800,
-            letterSpacing: '0.08em',
-            padding: '5px 12px',
-            borderRadius: '12px',
             border: '1px solid rgba(56, 239, 125, 0.35)',
           }}
         >
           AI-POWERED DIGITAL LIFESTYLE MODEL
         </span>
-        <h1 style={{ fontSize: 'clamp(2rem, 4vw, 2.9rem)', fontWeight: 800, marginTop: '16px', marginBottom: '12px', letterSpacing: '-0.03em' }}>
-          Spatial Carbon Twin
-        </h1>
-        <p style={{ color: 'rgba(255,255,255,0.68)', fontSize: '16.5px', maxWidth: '660px', margin: '0 auto' }}>
+        <h1 className="page-title">Spatial Carbon Twin</h1>
+        <p className="page-subtitle">
           Model how everyday food, transit, and energy choices compound over 12 months—and sync your twin directly with the Kindred mobile app.
         </p>
       </div>
@@ -104,18 +98,7 @@ export default function CarbonTwinPage() {
       </div>
 
       <div style={{ textAlign: 'center' }}>
-        <a
-          href="kindred://home"
-          style={{
-            display: 'inline-block',
-            background: '#38EF7D',
-            color: '#0A0F1D',
-            padding: '13px 26px',
-            borderRadius: '14px',
-            fontWeight: 800,
-            fontSize: '14px',
-          }}
-        >
+        <a href="kindred://home" className="cta-emerald">
           Run Live Simulation in Kindred App
         </a>
       </div>

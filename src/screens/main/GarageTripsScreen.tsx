@@ -18,6 +18,7 @@ import KindredBottomSheet from '../../components/ui/KindredBottomSheet';
 import EmptyState from '../../components/ui/EmptyState';
 import { useToast } from '../../contexts/ToastContext';
 import HapticFeedbackService from '../../services/HapticFeedbackService';
+import bluetoothTripTriggerService from '../../services/BluetoothTripTriggerService';
 import { useAppStore } from '../../store/useAppStore';
 import {
   useGarageStore,
@@ -51,6 +52,10 @@ const GarageTripsScreen: React.FC = () => {
   const [activeTab, setActiveTab] = useState<GarageTab>('trips');
   const [tripSheetOpen, setTripSheetOpen] = useState(false);
   const [fuelSheetOpen, setFuelSheetOpen] = useState(false);
+  const [btEnabled, setBtEnabled] = useState(bluetoothTripTriggerService.isEnabled());
+  const [btActiveDevice, setBtActiveDevice] = useState<string | null>(
+    bluetoothTripTriggerService.getActiveSession()?.deviceName ?? null,
+  );
 
   // Trip form state
   const [tripMode, setTripMode] = useState<TripMode>('drive');
@@ -366,10 +371,69 @@ const GarageTripsScreen: React.FC = () => {
           <View style={styles.listStack}>
             <GlassCard style={styles.btBanner}>
               <Bluetooth size={18} color='#00B4DB' weight='duotone' />
-              <Text style={styles.btBannerText}>
-                Privacy-first offline mode: add your vehicle below. Optional Bluetooth stereo /
-                helmet intercom trigger (zero continuous GPS) is ready for Phase 2 native sync.
-              </Text>
+              <View style={styles.btContent}>
+                <Text style={styles.btBannerText}>
+                  Bluetooth Auto-Trip Trigger (zero 24/7 GPS drain): starts on car stereo / helmet
+                  intercom connect and logs offline on disconnect.
+                </Text>
+                <View style={styles.btActions}>
+                  <TouchableOpacity
+                    style={[styles.maintChip, btEnabled && styles.maintChipDone]}
+                    accessibilityRole='switch'
+                    accessibilityState={{ checked: btEnabled }}
+                    onPress={() => {
+                      const next = !btEnabled;
+                      bluetoothTripTriggerService.setEnabled(next);
+                      setBtEnabled(next);
+                      if (!next) setBtActiveDevice(null);
+                      HapticFeedbackService.triggerSelection();
+                    }}
+                  >
+                    <Text style={[styles.maintChipText, btEnabled && styles.maintTextDone]}>
+                      {btEnabled ? 'Auto-Trip: ON' : 'Enable Auto-Trip'}
+                    </Text>
+                  </TouchableOpacity>
+                  {btEnabled && (
+                    <TouchableOpacity
+                      style={styles.maintChip}
+                      accessibilityRole='button'
+                      onPress={() => {
+                        const deviceName = activeVehicle?.bluetoothName || 'Car Audio BT';
+                        if (!btActiveDevice) {
+                          bluetoothTripTriggerService.registerTrigger(
+                            deviceName,
+                            activeVehicle?.id,
+                            activeVehicle?.type === 'ev'
+                              ? 'ev'
+                              : activeVehicle?.type === 'bike'
+                                ? 'bike_intercom'
+                                : 'car',
+                          );
+                          bluetoothTripTriggerService.onDeviceConnected(deviceName);
+                          setBtActiveDevice(deviceName);
+                          showToast(`Listening: ${deviceName} connected`, 'info');
+                        } else {
+                          const logged = bluetoothTripTriggerService.onDeviceDisconnected(
+                            btActiveDevice,
+                            8.4,
+                          );
+                          setBtActiveDevice(null);
+                          if (logged) {
+                            showToast(
+                              `Auto-logged ${logged.distanceKm} km · ${logged.co2Kg} kg CO₂`,
+                              'success',
+                            );
+                          }
+                        }
+                      }}
+                    >
+                      <Text style={styles.maintChipText}>
+                        {btActiveDevice ? 'End BT Trip' : 'Simulate BT Trip'}
+                      </Text>
+                    </TouchableOpacity>
+                  )}
+                </View>
+              </View>
             </GlassCard>
 
             <Text style={styles.subHeading}>Quick-Add Vehicle Preset</Text>
@@ -766,13 +830,21 @@ const styles = StyleSheet.create({
   },
   btBanner: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     gap: 10,
     padding: 14,
     borderColor: 'rgba(0,180,219,0.28)',
   },
-  btBannerText: {
+  btContent: {
     flex: 1,
+    gap: 10,
+  },
+  btActions: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  btBannerText: {
     color: 'rgba(255,255,255,0.75)',
     fontSize: 12.5,
     lineHeight: 18,

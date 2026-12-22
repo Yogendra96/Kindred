@@ -5,6 +5,7 @@ import { useNavigation } from '@react-navigation/native';
 import { CaretLeft } from 'phosphor-react-native';
 import { MotiView } from 'moti';
 import { animations } from '../../theme/theme';
+import { useTheme } from '../../theme/ThemeProvider';
 import HapticFeedbackService from '../../services/HapticFeedbackService';
 
 export interface SubScreenHeaderProps {
@@ -22,6 +23,8 @@ export const SubScreenHeader = ({
 }: SubScreenHeaderProps) => {
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
+  const { isDark, isHighContrast } = useTheme();
+  const iconColor = isDark || isHighContrast ? '#FFFFFF' : '#0B1620';
 
   const handleBack = () => {
     HapticFeedbackService.triggerSelection();
@@ -43,20 +46,29 @@ export const SubScreenHeader = ({
         <View style={styles.leftContainer}>
           <TouchableOpacity
             onPress={handleBack}
-            style={styles.backButton}
+            style={[styles.backButton, !isDark && !isHighContrast && styles.backButtonLight]}
             accessibilityRole='button'
             accessibilityLabel='Go back'
             hitSlop={10}
           >
-            <CaretLeft size={24} color='#FFFFFF' />
+            <CaretLeft size={24} color={iconColor} />
           </TouchableOpacity>
-          <Text style={styles.title} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
+          <Text
+            style={[styles.title, !isDark && !isHighContrast && styles.titleLight]}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.8}
+          >
             {title}
           </Text>
         </View>
         {rightElement && <View style={styles.rightContainer}>{rightElement}</View>}
       </View>
-      {subtitle && <Text style={styles.subtitle}>{subtitle}</Text>}
+      {subtitle && (
+        <Text style={[styles.subtitle, !isDark && !isHighContrast && styles.subtitleLight]}>
+          {subtitle}
+        </Text>
+      )}
     </MotiView>
   );
 };
@@ -88,17 +100,26 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     flexShrink: 0,
   },
+  backButtonLight: {
+    backgroundColor: 'rgba(11, 22, 32, 0.08)',
+  },
   title: {
     flexShrink: 1,
     fontSize: 24,
     fontWeight: 'bold',
     color: '#FFFFFF',
   },
+  titleLight: {
+    color: '#0B1620',
+  },
   subtitle: {
     fontSize: 14,
     color: 'rgba(255, 255, 255, 0.6)',
     marginTop: 6,
     paddingLeft: 52, // Align with the start of the title text (backButton width 40 + gap 12 = 52)
+  },
+  subtitleLight: {
+    color: 'rgba(11, 22, 32, 0.65)',
   },
   rightContainer: {
     justifyContent: 'center',
